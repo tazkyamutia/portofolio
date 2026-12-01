@@ -1,26 +1,997 @@
 @import "tailwindcss";
 
+/* Palet "chocolate & rose": Death by Chocolate, Rose Laffy Taffy, Devilish Diva, Cashew Nut,
+   Chocolate Temptation, Kitten's Paw, Perfect Pink. Gelap = cokelat pekat; terang = krem cashew. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f7ede7;
+  --surface: #fdf6f2;
+  --ink: #3b2629;
+  --muted: #7d5548;
+  --line: #e9c8b7;
+  --accent: #ac4e5c;
+  --accent-ink: #fdf6f2;
+  --accent-soft: #f2d6d7;
+  --navy: #5d3d42;
+  --burgundy: #e4b3b6;
+  --glow: #d3aa98;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #2a1b1e;
+    --surface: #362428;
+    --ink: #f6e9e2;
+    --muted: #d3aa98;
+    --line: #48323a;
+    --accent: #e4b3b6;
+    --accent-ink: #2a1b1e;
+    --accent-soft: #5d3d42;
+    --navy: #36242a;
+    --burgundy: #5d3d42;
+    --glow: #9e7060;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-serif-display);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+/* Section miring (Sheet) tidak boleh memicu scroll horizontal */
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+@media (min-width: 768px) {
+  .wrap {
+    padding-inline: 40px;
+  }
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Tautan dengan garis bawah yang tergambar saat hover */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Tombol: naik sedikit saat hover, menekan saat diklik */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-ghost {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+.btn .arrow {
+  transition: transform 0.25s ease;
+}
+.btn:hover .arrow {
+  transform: translateX(3px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Pulsa yang berjalan di sepanjang garis diagram hero */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -200;
+  }
+}
+.flow-line {
+  stroke-dasharray: 6 194;
+  animation: dash 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Hero "cetak biru": pita navy pekat di kedua mode ---------- */
+.hero-dark,
+.nav-on-dark {
+  --bg: #0b1530;
+  --surface: #111d3d;
+  --ink: #eef2fa;
+  --muted: #a9b8d6;
+  --line: #1e2c55;
+  --accent: #7fb2ff;
+  --accent-ink: #0b1530;
+  --accent-soft: #16264d;
+  --amber: #f5b544;
+}
+.hero-dark {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Section Fokus: pita Death by Chocolate di kedua mode */
+.focus-band {
+  --ink: #5d3d42;
+  --bg: #f6e9e2;
+  --muted: #e9c8b7;
+  --line: rgba(233, 200, 183, 0.22);
+  --accent: #e4b3b6;
+  --accent-ink: #3b2629;
+}
+
+/* Barisan chip keahlian yang berjalan */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--dur, 40s) linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Garis sirkuit cetak biru */
+@keyframes circuit {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+.circuit-pulse {
+  stroke-dasharray: 18 382;
+  animation: circuit 4.5s linear infinite;
+}
+@keyframes circuit-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.circuit-draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: circuit-draw 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .circuit-draw {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Animasi barisan chip keahlian ---------- */
+.marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 88%, transparent);
+}
+.skill-band.is-paused .marquee-track {
+  animation-play-state: paused;
+}
+.chip {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.chip:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 8px 20px -10px var(--accent);
+}
+/* Chip kategori: kilau yang menyapu pelan */
+@keyframes chip-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+.chip-hl {
+  background-color: var(--accent);
+  background-image: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: chip-shimmer 3.2s ease-in-out infinite;
+}
+.chip-hl:hover {
+  color: var(--accent-ink);
+  box-shadow: 0 8px 24px -8px var(--accent);
+}
+/* Kurangi animasi: barisan tetap berjalan sangat pelan (dekoratif, bisa dijeda) */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: marquee calc(var(--dur, 40s) * 2.5) linear infinite !important;
+  }
+  .marquee-track.reverse {
+    animation-direction: reverse !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee:hover .marquee-track,
+  .skill-band.is-paused .marquee-track {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---------- Hero B: pita bersilang, stabilo, lencana berputar ---------- */
+.ribbon {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  overflow: hidden;
+  padding: 11px 0;
+  box-shadow: 0 18px 40px -24px rgba(59, 38, 41, 0.45);
+}
+.ribbon .marquee-track > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ribbon:hover .marquee-track,
+.ribbons.is-paused .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marker {
+  to {
+    background-size: 100% 100%;
+  }
+}
+.marker {
+  background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 100%;
+  border-radius: 6px;
+  padding: 0 0.15em;
+  color: var(--ink);
+  animation: marker 0.9s 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 22s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    background-size: 100% 100%;
+  }
+  .ribbon:hover .marquee-track,
+  .ribbons.is-paused .marquee-track {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---------- Visual orbit hero ---------- */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orbit {
+  transform-origin: 200px 200px;
+  animation: orbit var(--orbit-dur, 40s) linear infinite;
+}
+.orbit.rev {
+  animation-direction: reverse;
+}
+
+/* ---------- Marquee editorial ---------- */
+.marquee-edit .marquee-track {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.marquee-edit .marquee-track > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.marquee-band.is-paused .marquee-track {
+  animation-play-state: paused;
+}
+/* Jeda saat disorot hanya di perangkat bermouse (di HP, tap tidak membuat marquee macet) */
+@media (hover: hover) and (pointer: fine) {
+  .marquee-band:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+/* Kurangi animasi: marquee tetap berjalan, tetapi jauh lebih pelan, dan bisa dijeda lewat tombol */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-edit .marquee-track {
+    animation: marquee calc(var(--dur, 40s) * 1.6) linear infinite !important;
+  }
+  .marquee-edit .marquee-track.reverse {
+    animation-direction: reverse !important;
+  }
+  .marquee-band.is-paused .marquee-track {
+    animation-play-state: paused !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .marquee-band:hover .marquee-track {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---------- Kursor lucu: sembunyikan kursor bawaan, kecuali di kolom isian ---------- */
+html.has-cute-cursor,
+html.has-cute-cursor * {
+  cursor: none !important;
+}
+html.has-cute-cursor input,
+html.has-cute-cursor textarea,
+html.has-cute-cursor select,
+html.has-cute-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+
+/* ---------- Reel proyek: berhenti saat disorot / difokus keyboard ---------- */
+.reel-row .marquee-track {
+  will-change: transform;
+}
+.reel-row:focus-within .marquee-track {
+  animation-play-state: paused !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .reel-row:hover .marquee-track {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---------- Kursor panah berlapis ---------- */
+.arrow-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform;
+}
+.arrow-cursor svg {
+  position: absolute;
+  top: 0;
+  left: -13px; /* ujung panah tepat di titik pointer */
+  transform-origin: 13px 0.7px;
+  transform: rotate(-30deg);
+  overflow: visible;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.arrow-cursor path {
+  stroke: #3b2629;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  transform-box: view-box;
+  transform-origin: 16px 24px;
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), fill 0.2s;
+}
+.arrow-cursor .ac-back {
+  fill: var(--accent);
+}
+.arrow-cursor .ac-mid {
+  fill: #f6e9e2;
+  transform: scale(0.82);
+}
+.arrow-cursor .ac-front {
+  fill: var(--accent);
+}
+.arrow-cursor.is-hot .ac-mid {
+  transform: scale(0.3);
+}
+.arrow-cursor.is-hot .ac-front {
+  transform: scale(0);
+}
+.arrow-cursor.is-hot svg {
+  transform: rotate(-30deg) scale(1.12);
+}
+.arrow-cursor.is-down svg {
+  transform: rotate(-30deg) scale(0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrow-cursor svg,
+  .arrow-cursor path {
+    transition: none;
+  }
+}
+
+/* ---------- Logo monogram: garis tergambar saat dimuat, titik melompat saat disorot ---------- */
+.logo-mark .logo-t,
+.logo-mark .logo-m {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: logo-draw 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.logo-mark .logo-m {
+  animation-delay: 0.25s;
+}
+.logo-mark .logo-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.group:hover .logo-mark .logo-dot {
+  transform: translateY(-3px) scale(1.15);
+}
+@keyframes logo-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark .logo-t,
+  .logo-mark .logo-m {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Latar artistik hero ---------- */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.aurora-a {
+  width: 42vmax;
+  height: 42vmax;
+  right: -10vmax;
+  top: -14vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent), transparent 65%);
+  animation: aurora-a 22s ease-in-out infinite alternate;
+}
+.aurora-b {
+  width: 34vmax;
+  height: 34vmax;
+  left: -12vmax;
+  bottom: -10vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--burgundy) 90%, transparent), transparent 70%);
+  animation: aurora-b 28s ease-in-out infinite alternate;
+}
+.aurora-c {
+  width: 22vmax;
+  height: 22vmax;
+  left: 38%;
+  top: 30%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 32%, transparent), transparent 70%);
+  animation: aurora-c 34s ease-in-out infinite alternate;
+}
+@keyframes aurora-a {
+  to {
+    transform: translate(-8vmax, 10vmax) scale(1.15);
+  }
+}
+@keyframes aurora-b {
+  to {
+    transform: translate(10vmax, -6vmax) scale(0.9);
+  }
+}
+@keyframes aurora-c {
+  to {
+    transform: translate(-12vmax, 8vmax) scale(1.25);
+  }
+}
+.contours {
+  transform-origin: center;
+  animation: contour-spin 140s linear infinite;
+}
+@keyframes contour-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.art-spot {
+  position: absolute;
+  inset: 0;
+  opacity: var(--spot, 0);
+  transition: opacity 0.5s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+}
+
+/* ---------- Tekstur grain halus di seluruh halaman, seperti kertas cetak ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Efek klik kursor ---------- */
+.click-burst {
+  position: fixed;
+  z-index: 9997;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.click-burst .cb-ring {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  animation: cb-ring 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.click-burst .cb-ring-2 {
+  border-width: 1px;
+  animation-duration: 0.7s;
+  animation-delay: 0.06s;
+  opacity: 0;
+}
+.click-burst .cb-ray {
+  position: absolute;
+  left: -1px;
+  top: -4px;
+  width: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(var(--a)) translateY(-8px) scaleY(0.4);
+  opacity: 0;
+  animation: cb-ray 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.click-burst .cb-ray:nth-child(even) {
+  background: #e9c8b7;
+}
+@keyframes cb-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+@keyframes cb-ray {
+  0% {
+    transform: rotate(var(--a)) translateY(-8px) scaleY(0.4);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-30px) scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Headline yang diketik ---------- */
+.typed-box {
+  background: var(--accent-soft);
+  color: var(--ink);
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.typed-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: var(--accent);
+}
+.typed-caret.is-idle {
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/*
+  Efek lembut yang tetap jalan walau Windows/OS memakai mode "kurangi animasi":
+  ketikan, kursor berkedip, percikan klik, serta aurora dan kontur yang bergerak sangat pelan.
+  Gerakan besar yang terikat scroll tetap dimatikan di mode itu.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .typed-caret.is-idle {
+    animation: caret-blink 1s steps(1) infinite !important;
+  }
+  .click-burst .cb-ring {
+    animation: cb-ring 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards !important;
+  }
+  .click-burst .cb-ring-2 {
+    animation: cb-ring 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s forwards !important;
+  }
+  .click-burst .cb-ray {
+    animation: cb-ray 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards !important;
+  }
+  .aurora-a {
+    animation: aurora-a 22s ease-in-out infinite alternate !important;
+  }
+  .aurora-b {
+    animation: aurora-b 28s ease-in-out infinite alternate !important;
+  }
+  .aurora-c {
+    animation: aurora-c 34s ease-in-out infinite alternate !important;
+  }
+  .contours {
+    animation: contour-spin 140s linear infinite !important;
+  }
+}
+
+/* ===== Header hidup ===== */
+.header-in {
+  animation: header-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+@keyframes header-in {
+  from {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+}
+/* Sorotan yang meluncur di antara tautan */
+.nav-pill {
+  transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.25s ease;
+}
+/* Teks tautan "menggulung": label lama naik, salinan rose masuk dari bawah */
+.nav-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.nav-roll > span,
+.nav-roll::after {
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nav-roll::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+  color: var(--ink);
+}
+.nav-link:hover .nav-roll > span,
+.nav-link:focus-visible .nav-roll > span {
+  transform: translateY(-105%);
+}
+.nav-link:hover .nav-roll::after,
+.nav-link:focus-visible .nav-roll::after {
+  transform: translateY(0);
+}
+/* Titik "online" yang berdenyut */
+.live-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e4b3b6;
+  flex: none;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes live-ping {
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+/* Item menu HP muncul berurutan */
+.menu-item {
+  animation: menu-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after {
+    animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite !important;
+  }
+  .nav-pill {
+    transition: transform 0.3s ease, width 0.3s ease, opacity 0.2s ease !important;
+  }
+  .header-shell {
+    transition: max-width 0.5s ease, margin 0.5s ease, padding 0.5s ease, border-radius 0.5s ease, background-color 0.5s ease, height 0.5s ease !important;
+  }
+  .nav-roll > span,
+  .nav-roll::after {
+    transition: transform 0.35s ease !important;
+  }
+  .header-in {
+    animation: header-in 0.6s ease 0.1s both !important;
+  }
+}
+
+/* ===== Kartu mahasiswa ===== */
+/* Ayunan pelan dari titik gantung tali */
+.id-swing {
+  transform-origin: 50% -60vh;
+  animation: id-swing 7s ease-in-out infinite;
+}
+@keyframes id-swing {
+  0%,
+  100% {
+    transform: rotate(0.9deg);
+  }
+  50% {
+    transform: rotate(-0.9deg);
+  }
+}
+.id-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 30%;
+  --flip: 0deg;
+  transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip)));
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.id-card.is-flipped {
+  --flip: 180deg;
+}
+/* Dua sisi kartu: sisi belakang sudah diputar 180° dan tiap sisi tersembunyi saat membelakangi */
+.id-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.id-back {
+  transform: rotateY(180deg);
+}
+.id-card.is-tilt {
+  transition: transform 0.12s linear;
+}
+/* Kilau hologram */
+.id-sheen {
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.55), transparent 38%),
+    linear-gradient(115deg, transparent 30%, rgba(202, 129, 138, 0.22) 45%, rgba(233, 200, 183, 0.2) 55%, transparent 70%);
+  background-size: 100% 100%, 250% 250%;
+  background-position: 0 0, var(--gx) var(--gy);
+  mix-blend-mode: soft-light;
+  opacity: 0.35;
+  transition: opacity 0.4s ease;
+}
+.id-card.is-tilt .id-sheen {
+  opacity: 1;
+}
+.id-holo-sticker {
+  background: conic-gradient(from 0deg, #e4b3b6, #e9c8b7, #fdf6f2, #d3aa98, #ca818a, #e4b3b6);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.4);
+  animation: holo-spin 6s linear infinite;
+}
+@keyframes holo-spin {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+/* Tali lanyard rose dengan teks berjalan */
+.id-strap {
+  background: linear-gradient(90deg, #8e3f4b, #ac4e5c 45%, #9a4452);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.id-strap-text {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  animation: strap-run 30s linear infinite;
+}
+@keyframes strap-run {
+  to {
+    transform: translate(-50%, -50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .id-swing {
+    animation: id-swing 9s ease-in-out infinite !important;
+  }
+  .id-card {
+    transition: transform 0.7s ease !important;
+  }
+  .id-card.is-tilt {
+    transition: transform 0.12s linear !important;
+  }
+  .id-sheen {
+    transition: opacity 0.4s ease !important;
+  }
+}
+
+/* Panel detail anggota tim: muncul lembut tiap ganti orang */
+.team-detail {
+  animation: team-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes team-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-detail {
+    animation: team-in 0.3s ease both !important;
+  }
+}
+
+/* Nomor besar di section Fokus: huruf bergaris tepi yang naik saat kartu berganti */
+.focus-num {
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--accent);
+  animation: focus-num 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes focus-num {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-num {
+    animation: focus-num 0.4s ease both !important;
+  }
+}
+
+/* ===== Nama di hero ===== */
+.name-ch {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.25s ease;
+}
+.name-ch:hover {
+  transform: translateY(-0.09em) rotate(-4deg);
+  color: var(--accent);
+}
+.italic .name-ch:hover,
+.text-accent .name-ch:hover {
+  color: var(--ink);
+}
+/* Goresan di bawah "Ramadhan" tergambar setelah nama muncul */
+.name-swash {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  opacity: 0.75;
+  animation: name-swash 1.1s cubic-bezier(0.6, 0, 0.2, 1) 1.15s forwards;
+}
+@keyframes name-swash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.name-spark {
+  transform-origin: center;
+  animation: name-spark 6s ease-in-out 1s infinite;
+}
+@keyframes name-spark {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: rotate(90deg) scale(0.7);
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-swash {
+    animation: name-swash 1s ease 1s forwards !important;
+  }
+  .name-spark {
+    animation: name-spark 8s ease-in-out infinite !important;
+  }
+  .name-ch {
+    transition: transform 0.3s ease, color 0.2s ease !important;
+  }
 }

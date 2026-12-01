@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.env
+prisma/dev.db*
+public/uploads/
+
+# screenshot otomatis proyek
+/.cache
+
+# contoh env aman untuk di-commit
+!.env.example

@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portofolio + CMS
 
-## Getting Started
+Website portofolio formal dengan dashboard admin untuk mengelola isi (tambah, edit, hapus).
 
-First, run the development server:
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Prisma · SQLite (dev) · Motion · Lenis
+
+## Menjalankan
 
 ```bash
+npm install
+npm run db:setup   # buat database + isi data awal (menimpa data yang ada)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Website: http://localhost:3000
+- Admin: http://localhost:3000/admin (password ada di `ADMIN_PASSWORD` pada file `.env`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struktur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Isi |
+|---|---|
+| `src/app/(site)` | Halaman publik: beranda dan `/proyek/[slug]` (studi kasus) |
+| `src/app/admin` | Login, dashboard, form CRUD, kotak pesan |
+| `src/lib/resources.ts` | Definisi koleksi CMS. Tambah field di sini **dan** di `prisma/schema.prisma` |
+| `src/components/site` | Hero, diagram alur, daftar proyek, form kontak |
+| `prisma/schema.prisma` | Skema database |
 
-## Learn More
+## Yang dikelola dari CMS
 
-To learn more about Next.js, take a look at the following resources:
+Profil (nama, headline, bio, foto, CV, tautan sosial) · Proyek dengan studi kasus · Pengalaman · Keahlian · Bidang fokus · Sertifikat · Pesan dari form kontak.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy (Vercel + Supabase)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Buat project di Supabase, salin connection string Postgres.
+2. Di `prisma/schema.prisma` ganti `provider = "sqlite"` menjadi `"postgresql"`.
+3. Di Vercel isi environment: `DATABASE_URL`, `ADMIN_PASSWORD` (password kuat), `AUTH_SECRET` (string acak panjang).
+4. Jalankan `npx prisma db push` lalu `npx tsx prisma/seed.ts` sekali ke database Supabase.
+5. Upload file: Vercel tidak menyimpan file di disk. Ganti isi `src/app/api/upload/route.ts` agar mengunggah ke Supabase Storage, atau tempel URL gambar langsung di form.

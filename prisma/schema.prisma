@@ -1,0 +1,126 @@
+// Development memakai SQLite (file lokal, tanpa akun).
+// Untuk deploy: ganti provider ke "postgresql" dan DATABASE_URL ke Supabase/Neon.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id         Int     @id @default(1)
+  name       String
+  role       String
+  headline   String
+  intro      String
+  bio        String
+  location   String  @default("")
+  university String  @default("")
+  major      String  @default("")
+  status     String  @default("")
+  now        String  @default("")
+  email      String  @default("")
+  linkedin   String  @default("")
+  github     String  @default("")
+  instagram  String  @default("")
+  cvUrl      String  @default("")
+  photoUrl   String  @default("")
+  // Foto non formal untuk sisi belakang kartu mahasiswa
+  photoCasualUrl String @default("")
+  // Versi bahasa Inggris (kosong = pakai versi Indonesia)
+  roleEn        String @default("")
+  headlineEn    String @default("")
+  introEn       String @default("")
+  bioEn         String @default("")
+  statusEn      String @default("")
+  nowEn         String @default("")
+  majorEn       String @default("")
+  locationEn    String @default("")
+}
+
+model FocusArea {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String
+  order       Int    @default(0)
+  // Versi bahasa Inggris (kosong = pakai versi Indonesia)
+  titleEn       String @default("")
+  descriptionEn String @default("")
+}
+
+model Project {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  title     String
+  subtitle  String
+  summary   String
+  problem   String   @default("")
+  role      String   @default("")
+  process   String   @default("")
+  result    String   @default("")
+  tech      String   @default("")
+  coverUrl  String   @default("")
+  demoUrl   String   @default("")
+  repoUrl   String   @default("")
+  year      String   @default("")
+  featured  Boolean  @default(true)
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt
+  // Versi bahasa Inggris (kosong = pakai versi Indonesia)
+  subtitleEn    String @default("")
+  summaryEn     String @default("")
+  problemEn     String @default("")
+  roleEn        String @default("")
+  processEn     String @default("")
+  resultEn      String @default("")
+}
+
+model Experience {
+  id          Int    @id @default(autoincrement())
+  title       String
+  org         String
+  kind        String @default("Organisasi")
+  period      String
+  description String @default("")
+  logoUrl     String @default("")
+  // Anggota tim, satu per baris: Nama | Peran | URL foto
+  team        String @default("")
+  order       Int    @default(0)
+  // Versi bahasa Inggris (kosong = pakai versi Indonesia)
+  titleEn       String @default("")
+  kindEn        String @default("")
+  periodEn      String @default("")
+  descriptionEn String @default("")
+}
+
+model Skill {
+  id       Int    @id @default(autoincrement())
+  name     String
+  category String
+  order    Int    @default(0)
+  // Versi bahasa Inggris (kosong = pakai versi Indonesia)
+  categoryEn    String @default("")
+}
+
+model Certificate {
+  id     Int    @id @default(autoincrement())
+  title  String
+  issuer String
+  year   String @default("")
+  url    String @default("")
+  order  Int    @default(0)
+  // Versi bahasa Inggris (kosong = pakai versi Indonesia)
+  titleEn       String @default("")
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
