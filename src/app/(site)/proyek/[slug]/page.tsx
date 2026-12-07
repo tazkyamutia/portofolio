@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const raw = await db.project.findUnique({ where: { slug } });
   if (!raw) return {};
   const p = localize(raw, await getLang());
-  return { title: p.title, description: p.summary };
+  return { title: p.title, description: p.summary, openGraph: { title: p.title, description: p.summary, type: "article" }, twitter: { card: "summary_large_image", title: p.title, description: p.summary } };
 }
 
 export default async function ProjectPage({ params }: Props) {

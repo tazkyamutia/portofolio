@@ -24,9 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = raw ? localize(raw, lang) : null;
   const name = p?.name ?? "Portofolio";
   return {
+    // Alamat situs asli dipakai untuk membuat URL gambar pratinjau yang lengkap (wajib di LinkedIn/WhatsApp)
+    metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
     title: { default: `${name} · ${p?.role ?? ""}`, template: `%s · ${name}` },
     description: p?.intro,
-    openGraph: { title: name, description: p?.intro, type: "website" },
+    openGraph: { title: name, description: p?.intro, type: "website", locale: lang === "en" ? "en_US" : "id_ID", siteName: name },
+    twitter: { card: "summary_large_image", title: name, description: p?.intro },
   };
 }
 
