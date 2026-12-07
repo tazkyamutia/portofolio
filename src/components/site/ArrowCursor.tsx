@@ -37,7 +37,7 @@ export default function ArrowCursor() {
       shown = false;
       place(0);
     };
-    // Efek klik: cincin rose yang memancar + 8 garis kecil yang memercik keluar
+    // Efek klik: empat siku bidik (seperti fokus kamera) yang merapat ke titik klik lalu memudar
     const burst = (cx: number, cy: number) => {
       const b = document.createElement("div");
       b.className = "click-burst";
@@ -45,8 +45,7 @@ export default function ArrowCursor() {
       b.style.left = `${cx}px`;
       b.style.top = `${cy}px`;
       b.innerHTML =
-        '<span class="cb-ring"></span><span class="cb-ring cb-ring-2"></span>' +
-        Array.from({ length: 8 }, (_, i) => `<span class="cb-ray" style="--a:${i * 45 + 22.5}deg"></span>`).join("");
+        '<span class="cb-b cb-tl"></span><span class="cb-b cb-tr"></span><span class="cb-b cb-bl"></span><span class="cb-b cb-br"></span>';
       document.body.appendChild(b);
       window.setTimeout(() => b.remove(), 700);
     };

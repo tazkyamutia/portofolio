@@ -121,6 +121,7 @@ export const profileFields: Field[] = [
   { name: "photoCasualUrl", label: "Foto non formal", type: "image", help: "Tampil di sisi belakang kartu mahasiswa (klik kartu untuk membalik)" },
   { name: "cvUrl", label: "File CV (PDF)", type: "image", help: "Unggah PDF atau tempel link Google Drive" },
   { name: "university", label: "Universitas", type: "text" },
+  { name: "education", label: "Riwayat pendidikan", type: "textarea", help: "Satu per baris, terbaru di atas: Institusi | Program | Program (EN) | Tahun. Contoh: Telkom University | D3 Sistem Informasi | Diploma of Information Systems | 2024 – 2027" },
   { name: "major", label: "Program studi", type: "text" },
   { name: "majorEn", label: "Program studi (EN)", type: "text" },
   { name: "location", label: "Domisili", type: "text" },

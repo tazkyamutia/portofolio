@@ -1,11 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Experience } from "@prisma/client";
+import MemberSheet from "./MemberSheet";
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-// Posisi zig-zag: kiri, tengah, kanan, tengah, ...
-const place = ["md:mr-auto", "md:mx-auto", "md:ml-auto", "md:mx-auto"];
 
 /* Teks yang "teracak" sebentar lalu tersusun kembali saat kartu disorot */
 function Scramble({ text, run }: { text: string; run: number }) {
@@ -36,19 +35,17 @@ function Scramble({ text, run }: { text: string; run: number }) {
   );
 }
 
-type TeamLabels = { team: string; teamHint: string; close: string; profileOf: string };
+type TeamLabels = { team: string; teamHint: string; close: string; profileOf: string; meTag: string; prev: string; next: string };
 type Person = { name: string; role: string; photo: string; ig: string; li: string; web: string };
 
-const linkBtn =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink";
 
 /*
   Foto anggota tim yang saling menumpuk, berurutan sesuai struktur organisasi.
   Sorot = label nama dan peran. Klik = panel detail dengan tautan Instagram, LinkedIn, dan web.
 */
-function Team({ raw, labels, on }: { raw: string; labels: TeamLabels; on: boolean }) {
+function Team({ raw, org, labels, on, shown, armed, me }: { raw: string; org: string; labels: TeamLabels; on: boolean; shown: boolean; armed: boolean; me: string }) {
   const [sel, setSel] = useState<number | null>(null);
-  const panelId = `team-${useId().replace(/:/g, "")}`;
+  const [count, setCount] = useState(0);
   const people: Person[] = (raw ?? "")
     .split(/\r?\n/)
     .map((l) => l.split("|").map((x) => x.trim()))
@@ -62,154 +59,274 @@ function Team({ raw, labels, on }: { raw: string; labels: TeamLabels; on: boolea
     return () => window.removeEventListener("keydown", onKey);
   }, [sel]);
 
+  // Angka "TIM · n" menghitung naik seiring foto-foto muncul
+  const n = people.length;
+  useEffect(() => {
+    if (!shown || !n) return;
+    let raf = 0;
+    const start = performance.now() + 250;
+    const dur = n * 110 + 200;
+    const tick = (t: number) => {
+      const k = Math.max(0, Math.min(1, (t - start) / dur));
+      setCount(Math.round(k * n));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [shown, n]);
+
+  // Garis bagan dihitung dari posisi foto sebenarnya (ikut menyesuaikan lebar layar)
+  const chart = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [wires, setWires] = useState("");
+  useEffect(() => {
+    const el = chart.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      const nodes = Array.from(el.querySelectorAll<HTMLElement>("[data-node] > button"));
+      if (nodes.length < 2) return;
+      // Pakai ukuran tata letak (offset), bukan posisi saat animasi sedang berjalan
+      const pos = nodes.map((b) => {
+        let x = 0;
+        let y = 0;
+        let n: HTMLElement | null = b;
+        while (n && n !== el) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        return { cx: x + b.offsetWidth / 2, top: y, bottom: y + b.offsetHeight };
+      });
+      const [lead, ...rest] = pos;
+      const busY = Math.round((lead.bottom + rest[0].top) / 2);
+      const xs = rest.map((p) => p.cx);
+      let d = `M${lead.cx} ${lead.bottom + 2}V${busY}M${Math.min(...xs)} ${busY}H${Math.max(...xs)}`;
+      rest.forEach((p) => (d += `M${p.cx} ${busY}V${p.top - 2}`));
+      setBox({ w: Math.round(r.width), h: Math.round(r.height) });
+      setWires(d);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [n]);
+
   if (!people.length) return null;
-  const p = sel !== null ? people[sel] : null;
-  const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+  // Singkatan jabatan untuk pucuk bagan, mis. "Chief Executive Officer" -> "CEO"
+  const abbr = (role: string) => {
+    const w = role.split(/\s+/).filter(Boolean);
+    return w.length > 1 ? w.map((x) => x[0]).join("").toUpperCase() : role;
+  };
+  const isMe = (name: string) => !!me && name.trim().toLowerCase() === me.trim().toLowerCase();
 
   return (
-    <div className="mt-5">
-      <p className={`mb-2 flex flex-wrap items-baseline gap-x-2 font-mono text-[10px] tracking-[0.15em] uppercase ${on ? "" : "text-muted"}`}>
+    <div>
+      <p className={`mb-2 flex flex-wrap items-baseline gap-x-2 font-mono text-[11px] tracking-[0.15em] uppercase sm:text-[11px] ${on ? "" : "text-muted"}`}>
         <span>
-          {labels.team} · {people.length}
+          {labels.team} · <span className="tabular-nums">{shown ? count : people.length}</span>
         </span>
         <span className="tracking-[0.06em] normal-case opacity-70">· {labels.teamHint}</span>
       </p>
-      <ul className="flex flex-wrap items-center gap-y-1.5 pl-2.5">
-        {people.map((m, k) => (
-          <li key={m.name} className="group/av relative -ml-2.5 hover:z-10 focus-within:z-10">
-            <button
-              type="button"
-              onClick={() => setSel((s) => (s === k ? null : k))}
-              aria-expanded={sel === k}
-              aria-controls={panelId}
-              aria-label={`${labels.profileOf} ${m.name}, ${m.role}`}
-              className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      {/*
+        Bagan organisasi mini: foto-foto "beterbangan" dari posisi acak lalu tersusun jadi bagan,
+        garis penghubung tergambar, dan foto pemilik portofolio diberi label.
+      */}
+      <div ref={chart} className={`org relative pt-1 pb-7 ${shown ? "is-in" : armed ? "will-in" : ""} ${sel !== null ? "has-sel" : ""}`}>
+        <svg aria-hidden className="org-lines pointer-events-none absolute top-0 left-0 overflow-visible" width={box.w} height={box.h}>
+          <path d={wires} pathLength={1} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {people.map((m, k) => {
+          const lead = k === 0;
+          const node = (
+            <li
+              key={m.name}
+              data-node={k}
+              className={`org-node group/av relative ${isMe(m.name) ? "is-me" : ""} ${sel === k ? "is-sel" : ""}`}
+              style={{
+                ["--k" as string]: k,
+                ["--sx" as string]: `${((k * 53) % 140) - 70}px`,
+                ["--sy" as string]: `${((k * 37) % 90) - (lead ? 10 : 70)}px`,
+                ["--sr" as string]: `${((k * 29) % 50) - 25}deg`,
+              }}
             >
-              <img
-                src={m.photo}
-                alt=""
-                loading="lazy"
-                className={`size-8 rounded-full border-2 bg-surface object-cover object-top transition-transform duration-300 group-hover/av:-translate-y-1 group-hover/av:scale-110 sm:size-9 md:size-10 ${
-                  sel === k ? "-translate-y-1 scale-110 border-accent" : "border-bg"
-                }`}
-              />
-            </button>
-            <span
-              aria-hidden
-              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 rounded-md bg-ink px-2.5 py-1.5 text-center whitespace-nowrap text-bg opacity-0 shadow-lg transition-all duration-200 group-hover/av:translate-y-0 group-hover/av:opacity-100 group-focus-within/av:translate-y-0 group-focus-within/av:opacity-100"
-            >
-              <span className="block text-xs font-semibold">{m.name}</span>
-              <span className="block font-mono text-[10px] opacity-70">{m.role}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {/* Panel detail: membuka mulus lewat grid-rows 0fr → 1fr */}
-      <div
-        id={panelId}
-        className={`grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out ${p ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-      >
-        <div className="min-h-0 overflow-hidden">
-          {p ? (
-            <div key={p.name} className="team-detail relative flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-xl border border-line bg-surface p-3 text-ink">
-              <img src={p.photo} alt="" className="size-14 shrink-0 rounded-lg object-cover object-top" />
-              <div className="min-w-0 flex-1 pr-7">
-                <p className="text-sm leading-tight font-semibold">{p.name}</p>
-                <p className="mt-0.5 font-mono text-[10px] leading-snug tracking-[0.08em] text-muted uppercase">{p.role}</p>
-              </div>
-              <div className="flex basis-full flex-wrap gap-1.5">
-                  {p.ig ? (
-                    <a href={p.ig} target="_blank" rel="noreferrer" className={linkBtn} aria-label={`Instagram ${p.name}`}>
-                      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                        <rect x="3" y="3" width="18" height="18" rx="5" />
-                        <circle cx="12" cy="12" r="4" />
-                        <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
-                      </svg>
-                      Instagram
-                    </a>
-                  ) : null}
-                  {p.li ? (
-                    <a href={p.li} target="_blank" rel="noreferrer" className={linkBtn} aria-label={`LinkedIn ${p.name}`}>
-                      <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden>
-                        <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm7 0h3.8v1.6h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4V9.5Z" />
-                      </svg>
-                      LinkedIn
-                    </a>
-                  ) : null}
-                  {p.web ? (
-                    <a href={p.web} target="_blank" rel="noreferrer" className={linkBtn}>
-                      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
-                      </svg>
-                      {host(p.web)}
-                    </a>
-                  ) : null}
-                </div>
               <button
                 type="button"
-                onClick={() => setSel(null)}
-                aria-label={labels.close}
-                className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink"
+                onClick={() => setSel((s) => (s === k ? null : k))}
+                aria-haspopup="dialog"
+                aria-label={`${labels.profileOf} ${m.name}, ${m.role}`}
+                className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <span aria-hidden className="text-lg leading-none">×</span>
+                <img
+                  src={m.photo}
+                  alt=""
+                  loading="lazy"
+                  className={`rounded-full border-2 bg-surface object-cover object-top transition-transform duration-300 group-hover/av:-translate-y-1 group-hover/av:scale-110 ${
+                    lead ? "size-12 sm:size-13" : "size-8 min-[380px]:size-9"
+                  } ${isMe(m.name) ? "border-accent" : "border-bg"}`}
+                />
               </button>
-            </div>
-          ) : null}
-        </div>
+              {lead ? (
+                <span aria-hidden className="absolute top-1/2 left-full ml-2.5 -translate-y-1/2 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase opacity-70">
+                  {abbr(m.role)}
+                </span>
+              ) : null}
+              {isMe(m.name) ? (
+                <span
+                  aria-hidden
+                  className={`org-me-tag absolute top-full mt-2 rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap text-accent-ink uppercase ${
+                    k >= people.length - 2 ? "right-0" : "left-1/2 -translate-x-1/2"
+                  }`}
+                >
+                  ↑ {labels.meTag}
+                </span>
+              ) : null}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 translate-y-1 rounded-md bg-ink px-2.5 py-1.5 text-center whitespace-nowrap text-bg opacity-0 shadow-lg transition-all duration-200 group-hover/av:translate-y-0 group-hover/av:opacity-100 group-focus-within/av:translate-y-0 group-focus-within/av:opacity-100"
+              >
+                <span className="block text-xs font-semibold">{m.name}</span>
+                <span className="block font-mono text-[11px] opacity-70">{m.role}</span>
+              </span>
+            </li>
+          );
+          return lead ? (
+            <ul key="lead" className="relative flex justify-center">
+              {node}
+            </ul>
+          ) : null;
+        })}
+        <ul className="relative mt-8 flex items-start justify-between">
+          {people.slice(1).map((m, j) => {
+            const k = j + 1;
+            return (
+              <li
+                key={m.name}
+                data-node={k}
+                className={`org-node group/av relative ${isMe(m.name) ? "is-me" : ""} ${sel === k ? "is-sel" : ""}`}
+                style={{
+                  ["--k" as string]: k,
+                  ["--sx" as string]: `${((k * 53) % 140) - 70}px`,
+                  ["--sy" as string]: `${((k * 37) % 90) - 70}px`,
+                  ["--sr" as string]: `${((k * 29) % 50) - 25}deg`,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSel((s) => (s === k ? null : k))}
+                  aria-haspopup="dialog"
+                  aria-label={`${labels.profileOf} ${m.name}, ${m.role}`}
+                  className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <img
+                    src={m.photo}
+                    alt=""
+                    loading="lazy"
+                    className={`size-8 rounded-full border-2 bg-surface object-cover object-top transition-transform duration-300 group-hover/av:-translate-y-1 group-hover/av:scale-110 min-[380px]:size-9 ${
+                      isMe(m.name) ? "border-accent" : "border-bg"
+                    }`}
+                  />
+                </button>
+                {isMe(m.name) ? (
+                  <span
+                    aria-hidden
+                    className={`org-me-tag absolute top-full mt-2 rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap text-accent-ink uppercase ${
+                      k >= people.length - 2 ? "right-0" : "left-1/2 -translate-x-1/2"
+                    }`}
+                  >
+                    ↑ {labels.meTag}
+                  </span>
+                ) : null}
+                <span
+                  aria-hidden
+                  className={`pointer-events-none absolute bottom-full z-20 mb-2 translate-y-1 rounded-md bg-ink px-2.5 py-1.5 text-center whitespace-nowrap text-bg opacity-0 shadow-lg transition-all duration-200 group-hover/av:translate-y-0 group-hover/av:opacity-100 group-focus-within/av:translate-y-0 group-focus-within/av:opacity-100 ${
+                    j < 2 ? "left-0" : j > people.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2"
+                  }`}
+                >
+                  <span className="block text-xs font-semibold">{m.name}</span>
+                  <span className="block font-mono text-[11px] opacity-70">{m.role}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
+
+      {sel !== null ? (
+        <MemberSheet
+          people={people}
+          index={sel}
+          org={org}
+          labels={{ close: labels.close, prev: labels.prev, next: labels.next }}
+          onIndex={setSel}
+          onClose={() => setSel(null)}
+        />
+      ) : null}
     </div>
   );
 }
 
-function Reason({ e, i, tr }: { e: Experience; i: number; tr: TeamLabels }) {
-  const box = useRef<HTMLDivElement>(null);
-  const blob = useRef<HTMLSpanElement>(null);
-  const tile = useRef<HTMLDivElement>(null);
-  const xray = useRef<HTMLSpanElement>(null);
+function Reason({ e, i, tr, me }: { e: Experience; i: number; tr: TeamLabels; me: string }) {
+  const card = useRef<HTMLLIElement>(null);
   const [run, setRun] = useState(0);
-  const [on, setOn] = useState(false);
+  const [lit, setLit] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [shown, setShown] = useState(false);
+  const current = /sekarang|saat ini|kini|now|present/i.test(e.period);
 
-  const canAnimate = () =>
-    window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /*
+    Efek "menyala": seberkas cahaya menelusuri tepi kartu satu putaran, kilau tipis melintasi logo,
+    kartu sedikit terangkat, dan nama organisasi teracak lalu tersusun kembali.
+    Laptop: saat disorot mouse. HP: sekali saat kartu sampai di tengah layar.
+  */
+  const light = (ms = 2300) => {
+    setLit(false);
+    requestAnimationFrame(() => {
+      setLit(true);
+      setRun((n) => n + 1);
+    });
+    if (ms) window.setTimeout(() => setLit(false), ms);
+  };
 
-  // Lingkaran rose tumbuh dari titik masuk kursor, lalu mengecil ke titik keluar
+  useEffect(() => {
+    const el = card.current;
+    if (!el) return;
+    setArmed(true);
+    // Tim tersusun saat kartu masuk layar
+    const reveal = new IntersectionObserver(
+      ([en]) => {
+        if (!en.isIntersecting) return;
+        setShown(true);
+        reveal.disconnect();
+      },
+      { threshold: 0.2 }
+    );
+    reveal.observe(el);
+    // Perangkat sentuh: menyala sekali saat kartu sampai di tengah layar
+    let center: IntersectionObserver | null = null;
+    if (!window.matchMedia("(pointer: fine)").matches) {
+      center = new IntersectionObserver(
+        ([en]) => {
+          if (!en.isIntersecting) return;
+          light();
+          center?.disconnect();
+        },
+        { rootMargin: "-38% 0px -38% 0px" }
+      );
+      center.observe(el);
+    }
+    return () => {
+      reveal.disconnect();
+      center?.disconnect();
+    };
+  }, []);
+
+  // Hanya mouse: ketukan di layar sentuh tidak memicu efek
   const enter = (ev: React.PointerEvent) => {
-    const el = box.current;
-    const b = blob.current;
-    if (!el || !b) return;
-    const r = el.getBoundingClientRect();
-    const size = Math.hypot(r.width, r.height) * 2.2;
-    b.style.transition = "none";
-    b.style.width = b.style.height = `${size}px`;
-    b.style.left = `${ev.clientX - r.left}px`;
-    b.style.top = `${ev.clientY - r.top}px`;
-    b.style.transform = "translate(-50%,-50%) scale(0)";
-    void b.offsetWidth;
-    b.style.transition = "transform .55s cubic-bezier(.2,.7,.2,1), left .55s cubic-bezier(.2,.7,.2,1), top .55s cubic-bezier(.2,.7,.2,1)";
-    b.style.left = `${r.width / 2}px`;
-    b.style.top = `${r.height / 2}px`;
-    b.style.transform = "translate(-50%,-50%) scale(1)";
-    setOn(true);
-    if (canAnimate()) setRun((n) => n + 1);
+    if (ev.pointerType === "mouse") light(0);
   };
   const leave = (ev: React.PointerEvent) => {
-    const el = box.current;
-    const b = blob.current;
-    if (!el || !b) return;
-    const r = el.getBoundingClientRect();
-    b.style.left = `${ev.clientX - r.left}px`;
-    b.style.top = `${ev.clientY - r.top}px`;
-    b.style.transform = "translate(-50%,-50%) scale(0)";
-    setOn(false);
-  };
-
-  // Kotak "x-ray" yang mengikuti kursor di atas ubin nomor
-  const moveTile = (ev: React.PointerEvent) => {
-    const r = tile.current?.getBoundingClientRect();
-    if (!r || !xray.current) return;
-    xray.current.style.transform = `translate(${ev.clientX - r.left}px, ${ev.clientY - r.top}px) translate(-50%,-50%)`;
+    if (ev.pointerType === "mouse") setLit(false);
   };
 
   const initials = e.org
@@ -220,37 +337,33 @@ function Reason({ e, i, tr }: { e: Experience; i: number; tr: TeamLabels }) {
     .toUpperCase();
 
   return (
-    <li className={`grid grid-cols-[5.5rem_1fr] overflow-hidden sm:grid-cols-[0.75fr_1.25fr] rounded-2xl border border-line md:w-[68%] lg:w-[58%] ${place[i % place.length]}`}>
-      <div
-        ref={tile}
-        onPointerMove={moveTile}
-        className="group/tile relative grid min-h-48 place-items-center overflow-hidden bg-accent-soft md:min-h-64"
-        aria-hidden
-      >
+    <li
+      ref={card}
+      onPointerEnter={enter}
+      onPointerLeave={leave}
+      className={`exp-card relative grid grid-cols-1 rounded-2xl border border-line sm:grid-cols-[11rem_1fr] lg:grid-cols-[14rem_1fr] ${lit ? "is-lit" : ""}`}
+    >
+      {/* Berkas cahaya yang menelusuri tepi kartu */}
+      <span aria-hidden className="exp-trace pointer-events-none absolute -inset-px rounded-2xl" />
+      <div className="exp-tile relative grid min-h-32 place-items-center overflow-hidden rounded-t-2xl bg-accent-soft sm:min-h-48 sm:rounded-l-2xl sm:rounded-tr-none md:min-h-64" aria-hidden>
         {e.logoUrl ? (
           // Logo di atas kartu gading supaya warna aslinya tetap terbaca di latar gelap
-          <span className="grid aspect-square w-[62%] max-w-36 place-items-center rounded-2xl bg-[#fbf3ee] p-[12%] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover/tile:-rotate-3">
+          <span className="exp-logo relative flex aspect-square w-20 items-center justify-center overflow-hidden rounded-2xl bg-[#fbf3ee] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] sm:w-[62%] sm:max-w-36 sm:p-[12%]">
             <img src={e.logoUrl} alt="" className="h-full w-full object-contain" />
+            <span className="exp-sheen pointer-events-none absolute inset-0" />
           </span>
         ) : (
           <span className="font-serif text-[clamp(2.25rem,7vw,5rem)] leading-none text-accent italic">{initials}</span>
         )}
         <span className="absolute top-4 left-4 font-mono text-xs text-ink/60">{String(i + 1).padStart(2, "0")}</span>
-        <span
-          ref={xray}
-          className="pointer-events-none absolute top-0 left-0 size-20 rounded-lg bg-accent opacity-0 mix-blend-difference transition-opacity duration-200 group-hover/tile:opacity-100"
-        />
       </div>
 
-      <div
-        ref={box}
-        onPointerEnter={enter}
-        onPointerLeave={leave}
-        className="relative flex flex-col justify-between gap-6 overflow-hidden bg-bg p-5 md:p-7"
-      >
-        <span ref={blob} aria-hidden className="pointer-events-none absolute rounded-full bg-accent" style={{ transform: "translate(-50%,-50%) scale(0)" }} />
-        <div className={`relative transition-colors duration-300 ${on ? "text-accent-ink" : ""}`}>
-          <p className={`font-mono text-[11px] tracking-[0.15em] uppercase ${on ? "" : "text-muted"}`}>
+      {/* Laptop lebar: teks di kiri, bagan tim di kanan, supaya kartu memanfaatkan lebar halaman */}
+      <div className="relative grid gap-6 rounded-b-2xl bg-bg p-5 sm:rounded-r-2xl sm:rounded-bl-none md:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-12 lg:p-9">
+        <div className="relative flex flex-col gap-6">
+        <div className="relative">
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.15em] text-muted uppercase">
+            {current ? <span className="live-dot" aria-hidden /> : null}
             {e.period}
             {e.kind ? ` · ${e.kind}` : ""}
           </p>
@@ -258,22 +371,25 @@ function Reason({ e, i, tr }: { e: Experience; i: number; tr: TeamLabels }) {
             <Scramble text={e.org} run={run} />
           </h3>
         </div>
-        <div className={`relative transition-colors duration-300 ${on ? "text-accent-ink" : ""}`}>
+        <div className="relative">
           <p className="text-[15px] font-semibold">{e.title}</p>
-          {e.description ? <p className={`mt-1.5 text-sm leading-relaxed ${on ? "" : "text-muted"}`}>{e.description}</p> : null}
-          <Team raw={e.team} labels={tr} on={on} />
+          {e.description ? <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">{e.description}</p> : null}
+        </div>
+        </div>
+        <div className="relative lg:border-l lg:border-line lg:pl-12">
+          <Team raw={e.team} org={e.org} labels={tr} on={false} shown={shown} armed={armed} me={me} />
         </div>
       </div>
     </li>
   );
 }
 
-/* Pengalaman dalam susunan zig-zag; tiap kartu punya efek sorot rose dan teks teracak. */
-export default function ExperienceReasons({ items, tr }: { items: Experience[]; tr: TeamLabels }) {
+/* Pengalaman dalam susunan zig-zag; tiap kartu menyala (cahaya menelusuri tepi) dan nama teracak. */
+export default function ExperienceReasons({ items, tr, me = "" }: { items: Experience[]; tr: TeamLabels; me?: string }) {
   return (
     <ol className="grid gap-6 md:gap-8">
       {items.map((e, i) => (
-        <Reason key={e.id} e={e} i={i} tr={tr} />
+        <Reason key={e.id} e={e} i={i} tr={tr} me={me} />
       ))}
     </ol>
   );

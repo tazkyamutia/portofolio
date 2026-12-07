@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import type { Profile, Skill } from "@prisma/client";
 import type { Dict } from "@/lib/i18n";
 import { useReducedSafe } from "./useReducedSafe";
-import StudentCard from "./StudentCard";
+import ScrapCard from "./ScrapCard";
 import ArtBackdrop from "./ArtBackdrop";
 import TypedLine from "./TypedLine";
 
@@ -95,11 +95,13 @@ export default function Hero({
   skills,
   tr,
   links = [],
+  qr = "",
 }: {
   p: Profile;
   skills: Skill[];
   tr: Dict["hero"];
   links?: { title: string; slug: string }[];
+  qr?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedSafe();
@@ -121,16 +123,14 @@ export default function Hero({
 
 
   const card = (interactive: boolean) => (
-    <StudentCard
+    <ScrapCard
       name={p.name}
-      major={p.major}
-      university={p.university}
-      location={p.location}
-      status={p.status}
+      role={p.headline.replace(/\.$/, "")}
       photo={p.photoUrl}
       casual={(p as Profile & { photoCasualUrl?: string }).photoCasualUrl ?? ""}
       email={p.email}
-      labels={tr.card}
+      qr={qr}
+      labels={tr.scrap}
       interactive={interactive}
     />
   );
@@ -139,7 +139,7 @@ export default function Hero({
   const names = skills.map((s) => s.name);
 
   return (
-    <section ref={ref} id="top" className="relative h-[200svh] md:h-[260svh]">
+    <section ref={ref} id="top" className="relative h-[200svh]">
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-bg">
         {/* Peralihan halus navy → burgundy */}
         <div
@@ -148,29 +148,19 @@ export default function Hero({
         />
         <ArtBackdrop />
 
-          {/* Kartu mahasiswa versi mini untuk HP dan tablet */}
-          <motion.div
-            aria-hidden
-            className="absolute top-[4.5rem] right-5 hidden h-[132px] w-[90px] min-[360px]:block sm:top-24 sm:right-10 sm:h-[194px] sm:w-[132px] lg:hidden"
-            initial={{ opacity: 0, y: -30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.5, ease }}
-          >
-            <div className="origin-top-left scale-[0.3] sm:scale-[0.44]">
-              {card(false)}
-            </div>
-          </motion.div>
-
-        <div className="wrap relative grid min-h-0 flex-1 items-center gap-10 pt-20 pb-5 min-[360px]:max-sm:pt-[12.5rem] lg:grid-cols-[1.3fr_0.7fr]">
+        <div className="wrap relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] items-end gap-10 pt-20 pb-[clamp(1.25rem,4svh,2.5rem)] sm:items-center sm:pb-4 lg:pb-5 lg:grid-cols-[1.3fr_0.7fr]">
           <motion.div style={{ y: textY, opacity: fade }} className="relative">
+            {/* Di HP dan tablet: status + peran di kiri, kartu mini di kanan dalam satu baris, jadi tidak ada ruang kosong di atas nama */}
+            {/* Jarak antarbagian di HP ikut tinggi layar (svh): rapat di HP pendek, lega di HP tinggi, tanpa ruang kosong besar */}
+            <div className="mb-[clamp(1rem,5.5svh,3.25rem)] flex items-center justify-between gap-4 sm:mb-5">
             <motion.div
-              className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2"
+              className="flex min-w-0 flex-col items-start gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease }}
             >
               {p.status ? (
-                <span className="inline-flex items-center gap-2 text-sm text-ink">
+                <span className="inline-flex items-baseline gap-2 text-[13px] leading-snug text-ink sm:text-sm lg:items-center">
                   <span className="relative flex size-2">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
                     <span className="relative inline-flex size-2 rounded-full bg-accent" />
@@ -178,13 +168,31 @@ export default function Hero({
                   {p.status}
                 </span>
               ) : null}
-              <span aria-hidden className="hidden h-3 w-px bg-line sm:block" />
-              <span className="eyebrow">{p.role}</span>
+              <span aria-hidden className="hidden h-3 w-px bg-line lg:block" />
+              <span className="eyebrow leading-snug">{p.role}</span>
             </motion.div>
+
+            {/* Kartu mini: jatuh dari atas lalu berayun sampai diam (tetap jalan walau mode kurangi animasi aktif) */}
+            <MotionConfig reducedMotion="never">
+              <motion.div
+                aria-hidden
+                className="relative z-10 h-[84px] w-[130px] shrink-0 min-[380px]:h-[98px] min-[380px]:w-[152px] sm:h-[107px] sm:w-[167px] lg:hidden"
+                initial={{ y: -320, rotate: 0 }}
+                animate={{ y: 0, rotate: [0, 9, -6, 3.5, -1.5, 0] }}
+                transition={{
+                  y: { type: "spring", stiffness: 70, damping: 11, mass: 0.9, delay: 0.35 },
+                  rotate: { duration: 2.2, delay: 0.75, ease: "easeOut", times: [0, 0.2, 0.45, 0.65, 0.85, 1] },
+                }}
+                style={{ transformOrigin: "50% -40%" }}
+              >
+                <div className="origin-top-left scale-[0.34] min-[380px]:scale-[0.4] sm:scale-[0.44]">{card(false)}</div>
+              </motion.div>
+            </MotionConfig>
+            </div>
 
             <h1
               aria-label={p.name}
-              className="font-serif text-[clamp(2.6rem,min(7vw,11svh),6.25rem)] font-semibold leading-[0.88] tracking-[-0.01em] text-ink"
+              className="font-serif text-[clamp(2.5rem,13vw,3.8rem)] font-semibold sm:text-[clamp(2.6rem,min(7vw,11svh),6.25rem)] leading-[0.88] tracking-[-0.01em] text-ink"
             >
               <span aria-hidden className="-mt-[0.12em] block overflow-hidden pt-[0.12em] pb-[0.05em]">
                 <motion.span className="relative inline-block" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.1, ease }}>
@@ -215,18 +223,18 @@ export default function Hero({
 
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.45, ease }}>
               {/* Headline diketik seperti di terminal saat halaman pertama dibuka */}
-              <p className="mt-5 max-w-[42ch] font-mono text-[15px] leading-[1.7] text-ink md:text-lg">
+              <p className="mt-[clamp(0.9rem,3.5svh,2rem)] max-w-[42ch] font-mono text-[14px] leading-[1.6] text-ink sm:mt-5 sm:text-[15px] sm:leading-[1.7] md:text-lg">
                 <TypedLine text={p.headline} delay={750} />
               </p>
               {p.intro ? (
-                <p className="mt-4 max-w-md border-l-2 border-accent pl-4 text-sm leading-relaxed text-ink/75">
+                <p className="hero-intro mt-[clamp(0.6rem,2svh,1.25rem)] max-w-md border-l-2 border-accent pl-3.5 text-[13px] leading-relaxed text-ink/75 sm:mt-4 sm:pl-4 sm:text-sm">
                   {linkify(p.intro, links)}
                 </p>
               ) : null}
             </motion.div>
 
             <motion.div
-              className="mt-6 flex flex-wrap gap-3"
+              className="hero-cta mt-[clamp(1.1rem,5.5svh,3.25rem)] flex flex-wrap gap-2 sm:mt-6 sm:gap-3"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6, ease }}
@@ -245,21 +253,27 @@ export default function Hero({
             </motion.div>
           </motion.div>
 
-          <motion.div
-            className="relative mx-auto hidden w-full max-w-[400px] justify-center pt-10 lg:flex"
-            initial={{ opacity: 0, y: -120, rotate: 6 }}
-            animate={{ opacity: 1, y: 0, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 60, damping: 9, mass: 1, delay: 0.4 }}
-            style={{ transformOrigin: "50% -60vh" }}
-          >
-            <motion.div style={{ y: cardY, rotate: cardRotate, transformOrigin: "50% -40vh" }}>{card(true)}</motion.div>
-          </motion.div>
+          {/* Kartu jatuh dari atas layar mengikuti tali lanyard, memantul, lalu berayun sampai diam */}
+          <MotionConfig reducedMotion="never">
+            <motion.div
+              className="relative mx-auto hidden w-full max-w-[400px] justify-center pt-10 lg:flex"
+              initial={{ y: "-105vh", rotate: 0 }}
+              animate={{ y: 0, rotate: [0, 5, -3.5, 2, -0.8, 0] }}
+              transition={{
+                y: { type: "spring", stiffness: 55, damping: 10, mass: 1.1, delay: 0.3 },
+                rotate: { duration: 2.6, delay: 0.85, ease: "easeOut", times: [0, 0.2, 0.45, 0.65, 0.85, 1] },
+              }}
+              style={{ transformOrigin: "50% -60vh" }}
+            >
+              <motion.div style={{ y: cardY, rotate: cardRotate, transformOrigin: "50% -40vh" }}>{card(true)}</motion.div>
+            </motion.div>
+          </MotionConfig>
         </div>
 
-        {/* Marquee keahlian: dua baris horizontal, tenang */}
+        {/* Marquee keahlian: dua baris horizontal (HP: satu baris), tenang */}
         {skills.length ? (
           <motion.div
-            className={`marquee-band relative flex items-center border-t border-line pt-3 pb-4 md:pt-3.5 md:pb-5 ${paused ? "is-paused" : ""}`}
+            className={`marquee-band relative flex items-center border-t border-line py-1.5 sm:pt-2.5 sm:pb-3 md:pt-3.5 md:pb-5 ${paused ? "is-paused" : ""}`}
             style={{ opacity: fade }}
           >
             <ul className="sr-only" aria-label={tr.skills}>
@@ -273,14 +287,16 @@ export default function Hero({
               aria-hidden
               className="marquee-edit grid min-w-0 flex-1 gap-1.5 [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_90%,transparent)] md:gap-2"
             >
-              {/* Atas: kategori, kanan → kiri */}
+              {/* Atas: kategori, kanan → kiri. Disembunyikan di HP: satu baris skill sudah cukup dan lebih hemat tempat */}
+              <div className="hidden sm:block">
               <Row
                 items={categories}
                 speed={26}
                 charPx={9}
                 dot="size-[3px] opacity-80"
-                className="font-mono text-[9px] leading-4 tracking-[0.2em] text-muted md:text-[10px]"
+                className="font-mono text-[11px] leading-4 tracking-[0.2em] text-muted md:text-[11px]"
               />
+              </div>
               {/* Bawah: nama skill, kiri → kanan, sedikit lebih cepat untuk kesan kedalaman */}
               <Row
                 items={names}
@@ -288,7 +304,7 @@ export default function Hero({
                 speed={34}
                 charPx={10}
                 dot="size-1 opacity-60"
-                className="font-serif text-[15px] leading-6 italic text-ink md:text-[17px]"
+                className="font-serif text-[16px] leading-6 italic text-ink md:text-[17px]"
               />
             </div>
             <button
@@ -296,7 +312,7 @@ export default function Hero({
               onClick={() => setPaused((v) => !v)}
               aria-pressed={paused}
               aria-label={paused ? tr.play : tr.pause}
-              className="group mr-2 grid size-11 shrink-0 place-items-center md:mr-6"
+              className="group mr-2 grid size-9 shrink-0 place-items-center sm:size-11 md:mr-6"
             >
               <span className="grid size-8 place-items-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:text-accent group-focus-visible:border-accent">
                 {paused ? (

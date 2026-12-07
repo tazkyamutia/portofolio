@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Mono, Manrope } from "next/font/google";
+import { Caveat, Cormorant_Garamond, DM_Mono, Manrope } from "next/font/google";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/lang";
 import { localize } from "@/lib/i18n";
@@ -11,10 +11,12 @@ const geist = Manrope({ subsets: ["latin"], variable: "--font-geist" });
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-geist-mono" });
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-serif-display",
 });
+// Tulisan tangan untuk kartu portofolio bergaya scrapbook
+const script = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-script" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -32,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   return (
     <html lang={lang}>
-      <body className={`${geist.variable} ${mono.variable} ${serif.variable}`}>{children}</body>
+      <body className={`${geist.variable} ${mono.variable} ${serif.variable} ${script.variable}`}>{children}</body>
     </html>
   );
 }

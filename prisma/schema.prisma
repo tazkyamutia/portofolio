@@ -29,6 +29,8 @@ model Profile {
   photoUrl   String  @default("")
   // Foto non formal untuk sisi belakang kartu mahasiswa
   photoCasualUrl String @default("")
+  // Riwayat pendidikan, satu per baris: Institusi | Program | Program (EN) | Tahun
+  education  String  @default("")
   // Versi bahasa Inggris (kosong = pakai versi Indonesia)
   roleEn        String @default("")
   headlineEn    String @default("")

@@ -42,6 +42,7 @@ export default function Nav({
   tr: Dict["nav"];
 }) {
   const [active, setActive] = useState("");
+  const locked = useRef(false);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pill, setPill] = useState({ x: 0, w: 0, on: false });
@@ -61,7 +62,8 @@ export default function Nav({
     window.addEventListener("scroll", onScroll, { passive: true });
     if (!home) return () => window.removeEventListener("scroll", onScroll);
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      // Selama scroll otomatis dari klik menu, sorotan tidak "melompat-lompat" melewati tiap bagian
+      (entries) => entries.forEach((e) => e.isIntersecting && !locked.current && setActive(e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" }
     );
     ids.forEach((id) => {
@@ -101,6 +103,42 @@ export default function Nav({
   }, [open]);
 
   const href = (id: string) => (home ? `#${id}` : `/#${id}`);
+
+  /*
+    Klik menu: sorotan langsung meluncur ke tujuan, lalu halaman bergulir mulus ke bagian itu.
+    Memakai Lenis bila aktif; bila tidak (mis. mode kurangi animasi), pakai gulir manual yang lembut.
+  */
+  const go = (e: React.MouseEvent | null, id: string) => {
+    if (!home) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    e?.preventDefault();
+    setOpen(false);
+    setActive(id);
+    locked.current = true;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72);
+    const dist = Math.abs(top - window.scrollY);
+    const dur = Math.min(1400, Math.max(700, dist * 0.35));
+    const done = () => {
+      locked.current = false;
+      history.replaceState(null, "", `#${id}`);
+    };
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: number, o: object) => void } }).__lenis;
+    if (lenis) {
+      lenis.scrollTo(top, { duration: dur / 1000, easing: (t: number) => 1 - Math.pow(1 - t, 4), onComplete: done });
+      return;
+    }
+    const from = window.scrollY;
+    const t0 = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo({ top: from + (top - from) * ease(k), behavior: "instant" as ScrollBehavior });
+      if (k < 1) requestAnimationFrame(step);
+      else done();
+    };
+    requestAnimationFrame(step);
+  };
   const shortName = name.split(" ").slice(0, 2).join(" ");
   const floating = scrolled && !open;
 
@@ -133,6 +171,7 @@ export default function Nav({
                 key={id}
                 data-id={id}
                 href={href(id)}
+                onClick={(e) => go(e, id)}
                 onMouseEnter={(e) => moveTo(e.currentTarget)}
                 onFocus={(e) => moveTo(e.currentTarget)}
                 onBlur={backToActive}
@@ -141,7 +180,7 @@ export default function Nav({
                 }`}
                 aria-current={active === id ? "true" : undefined}
               >
-                <span aria-hidden className={`font-mono text-[10px] transition-colors ${active === id ? "text-accent" : "text-muted/70"}`}>
+                <span aria-hidden className={`font-mono text-[11px] transition-colors ${active === id ? "text-accent" : "text-muted/70"}`}>
                   0{i + 1}
                 </span>
                 <span className="nav-roll" data-text={labels[id]}>
@@ -187,7 +226,13 @@ export default function Nav({
               <a
                 key={id}
                 href={href(id)}
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  if (!home) return;
+                  e.preventDefault();
+                  setOpen(false);
+                  // Tunggu menu tertutup (kunci scroll dilepas) sebelum bergulir
+                  window.setTimeout(() => go(null, id), 80);
+                }}
                 className="menu-item group flex items-baseline gap-4 border-b border-line py-4"
                 style={{ animationDelay: `${80 + i * 60}ms` }}
               >

@@ -1,6 +1,6 @@
 export default function SectionHead({ n, label, title, children }: { n: string; label: string; title: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="mb-12 grid gap-6 md:mb-16 md:grid-cols-[1fr_1fr] md:items-end">
+    <div className="mb-8 grid gap-4 md:mb-16 md:gap-6 md:grid-cols-[1fr_1fr] md:items-end">
       <div>
         <p className="eyebrow mb-4">
           {n} — {label}

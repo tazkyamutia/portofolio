@@ -47,6 +47,8 @@ async function main() {
   // Micro CMS tidak ditampilkan lagi; Micro E-Commerce sekarang memakai nama aslinya, LapakQ
   await db.project.deleteMany({ where: { slug: "micro-cms" } });
   await db.project.updateMany({ where: { slug: "micro-e-commerce" }, data: { slug: "lapakq", title: "LapakQ" } });
+  // Proyek yang situsnya belum bisa diakses disembunyikan dulu (bisa ditampilkan lagi lewat CMS)
+  await db.project.updateMany({ where: { slug: { in: ["lapakq", "hallo-warga", "undangan-digital"] } }, data: { published: false } });
 
   const projects: Record<string, Record<string, string>> = {
     kroomcare: {
