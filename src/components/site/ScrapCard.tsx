@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 /*
   Kartu portofolio bergaya scrapbook (lanskap), dijepit penjepit kertas dan tergantung di tali:
@@ -72,11 +72,7 @@ export default function ScrapCard({
   const lastName = words.slice(2).join(" ");
   const firstName = words[0];
 
-  useEffect(() => {
-    if (interactive) return;
-    const id = window.setInterval(() => setFlipped((f) => !f), 4500);
-    return () => window.clearInterval(id);
-  }, [interactive]);
+  // Kartu tidak lagi berbalik sendiri (mengganggu bacaan); cukup berbalik saat diklik / diketuk
 
   const move = (e: React.PointerEvent) => {
     const el = card.current;

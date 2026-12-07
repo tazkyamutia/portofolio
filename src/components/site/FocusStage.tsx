@@ -133,23 +133,18 @@ function Card({
 }
 
 /*
-  Tumpukan kartu di HP: ketuk (atau geser) kartu teratas, kartu itu terlempar ke samping
-  lalu terselip ke paling belakang, dan kartu berikutnya naik ke depan.
-  Petunjuk "ketuk": cincin rose berdenyut, ikon jari yang mengetuk, kartu sedikit terangkat
-  saat pertama terlihat, dan teks petunjuk di bawah. Cincin dan ketukan berhenti setelah dipakai.
+  Kartu geser di HP: semua kartu berjajar horizontal (scroll-snap) dan ujung kartu berikutnya
+  selalu kelihatan, jadi pengunjung langsung tahu ada isi lain tanpa harus menebak "ketuk".
+  Titik penanda ikut kartu yang sedang tampil dan bisa diketuk untuk melompat.
 */
 function MobileDeck({ items, tr }: { items: FocusArea[]; tr: Dict["focus"] }) {
-  const root = useRef<HTMLDivElement>(null);
-  const startX = useRef<number | null>(null);
-  const [order, setOrder] = useState(() => items.map((_, i) => i));
-  const [leaving, setLeaving] = useState<number | null>(null);
-  const [used, setUsed] = useState(false);
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
   const n = items.length;
-  const top = order[0];
 
   useEffect(() => {
-    const el = root.current;
+    const el = track.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
@@ -157,127 +152,104 @@ function MobileDeck({ items, tr }: { items: FocusArea[]; tr: Dict["focus"] }) {
         setInView(true);
         io.disconnect();
       },
-      { threshold: 0.15 }
+      { threshold: 0.2 }
     );
     io.observe(el);
-    return () => io.disconnect();
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const cards = [...el.children] as HTMLElement[];
+        const mid = el.scrollLeft + el.clientWidth * 0.4;
+        let a = 0;
+        cards.forEach((c, i) => {
+          if (c.offsetLeft <= mid) a = i;
+        });
+        setActive(a);
+      });
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      el.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
-  const next = () => {
-    if (leaving !== null || n < 2) return;
-    setUsed(true);
-    setLeaving(top);
-    // Setelah terlempar ke samping, kartu pindah ke urutan paling belakang
-    window.setTimeout(() => {
-      setOrder((o) => [...o.slice(1), o[0]]);
-      setLeaving(null);
-    }, 340);
-  };
-  const bringToFront = (i: number) => {
-    if (leaving !== null || i === top) return;
-    setUsed(true);
-    setOrder((o) => {
-      const k = o.indexOf(i);
-      return [...o.slice(k), ...o.slice(0, k)];
-    });
+  const goTo = (i: number) => {
+    const el = track.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: card.offsetLeft - parseFloat(getComputedStyle(el).scrollPaddingLeft || "0"), behavior: "smooth" });
   };
 
   return (
-    <div ref={root} className={`deck md:hidden ${inView ? "is-in" : ""} ${used ? "is-used" : ""}`}>
+    <div className={`fdeck md:hidden ${inView ? "is-in" : ""}`}>
       <div
-        role="button"
-        tabIndex={0}
-        aria-label={`${tr.nextCard}: ${items[order[1] ?? top]?.title ?? ""}`}
-        onClick={next}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            next();
-          }
-        }}
-        onPointerDown={(e) => (startX.current = e.clientX)}
-        onPointerUp={(e) => {
-          // Geser ke kiri/kanan juga memindahkan kartu
-          if (startX.current !== null && Math.abs(e.clientX - startX.current) > 40) next();
-          startX.current = null;
-        }}
-        className="deck-stack relative grid cursor-pointer pb-[46px] outline-none select-none [touch-action:pan-y] focus-visible:[&_.deck-card.is-on]:ring-2 focus-visible:[&_.deck-card.is-on]:ring-accent"
+        ref={track}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={tr.list}
+        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((it, i) => {
-          const p = order.indexOf(i);
-          const out = leaving === i;
-          const on = p === 0 && !out;
+          const on = i === active;
           const outputs = tr.outputs[it.title] ?? [];
           return (
             <article
               key={it.id}
-              aria-hidden={!on}
-              className={`deck-card relative flex flex-col rounded-2xl border border-bg/10 bg-ink p-5 [grid-area:1/1] ${on ? "is-on" : ""} ${out ? "is-out" : ""}`}
-              style={{
-                zIndex: out ? n + 1 : n - p,
-                ["--p" as string]: out ? 0 : Math.min(p, 3),
-                ["--i" as string]: p,
-              }}
+              aria-label={`${i + 1} / ${n}: ${it.title}`}
+              className={`fdeck-card flex w-[84%] shrink-0 snap-start flex-col rounded-2xl border border-bg/10 bg-ink p-5 ${on ? "is-on" : ""}`}
+              style={{ ["--i" as string]: i }}
             >
               <div className="flex items-baseline justify-between gap-3 border-b border-bg/15 pb-3">
-                <h3 className="font-serif text-[1.65rem] leading-none italic">{it.title}</h3>
+                <h3 className="font-serif text-[1.55rem] leading-none italic">{it.title}</h3>
                 <span className="font-mono text-xs text-accent">
                   {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                 </span>
               </div>
-              <div className="deck-visual mt-4 h-[104px] w-[140px] -rotate-3 self-end rounded-xl bg-bg p-2.5 text-ink">
-                {/* key berganti saat kartu naik ke depan supaya gambar tergambar ulang */}
-                <div key={on ? "on" : "off"} className={`h-full w-full ${on && inView ? "draw" : ""}`}>
+              <div className="mt-4 h-[92px] w-[124px] -rotate-3 self-end rounded-xl bg-bg p-2.5 text-ink">
+                {/* Gambar tergambar sekali saat kartunya pertama kali tampil */}
+                <div className={`h-full w-full ${on && inView ? "draw" : ""}`}>
                   <Visual kind={i % 4} />
                 </div>
               </div>
-              <p className="mt-4 text-[15px] leading-relaxed text-bg/75">{it.description}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-bg/80">{it.description}</p>
               {outputs.length ? (
                 <div className="mt-auto pt-4">
                   <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-bg/70 uppercase">{tr.outputsLabel}</p>
-                  <ul key={on ? "on" : "off"} className="flex flex-wrap gap-1.5">
-                    {outputs.map((o, k) => (
-                      <li
-                        key={o}
-                        className={`rounded-full border border-bg/15 px-3 py-1 text-xs text-bg/80 ${on && inView ? "chip-pop" : ""}`}
-                        style={{ animationDelay: `${200 + k * 70}ms` }}
-                      >
+                  <ul className="flex flex-wrap gap-1.5">
+                    {outputs.map((o) => (
+                      <li key={o} className="rounded-full border border-bg/15 px-3 py-1 text-xs text-bg/85">
                         {o}
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : null}
-
-              {/* Petunjuk ketuk di kartu teratas: cincin berdenyut + ikon jari */}
-              {on ? (
-                <>
-                  <span aria-hidden className="tap-ring pointer-events-none absolute -inset-[5px] rounded-[20px] border-2 border-accent" />
-                  <span aria-hidden className="tap-badge pointer-events-none absolute top-[4.4rem] left-5 flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 font-mono text-[11px] tracking-[0.12em] text-accent-ink uppercase">
-                    <svg viewBox="0 0 24 24" className="tap-finger size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11" />
-                      <path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2" />
-                      <path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 15a1.6 1.6 0 0 1 2.6-1.8L9 15.5" />
-                    </svg>
-                    {tr.tap}
-                  </span>
-                </>
-              ) : null}
             </article>
           );
         })}
       </div>
 
-      {/* Petunjuk teks dan penanda kartu; titik bisa diketuk untuk langsung ke kartu itu */}
-      <div className="mt-1 flex items-center justify-between gap-3">
-        <p className="deck-hint flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-bg/75">
-          <span aria-hidden className="tap-dot relative inline-block size-2 rounded-full bg-accent" />
+      {/* Penanda posisi + petunjuk geser */}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-bg/75">
+          <svg viewBox="0 0 24 24" className="fdeck-swipe size-4 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M5 12h14M14 7l5 5-5 5" />
+          </svg>
           {tr.tapHint}
         </p>
-        <div className="flex items-center" aria-hidden>
+        <div className="flex items-center">
           {items.map((it, i) => (
-            <button key={it.id} type="button" tabIndex={-1} onClick={() => bringToFront(i)} className="grid h-8 w-5 place-items-center">
-              <span className={`deck-dot block h-1.5 rounded-full bg-accent ${top === i && leaving === null ? "w-4" : "w-1.5 opacity-35"}`} />
+            <button
+              key={it.id}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`${tr.nextCard}: ${it.title}`}
+              aria-current={i === active ? "true" : undefined}
+              className="grid size-8 place-items-center"
+            >
+              <span className={`block h-1.5 rounded-full bg-accent transition-all duration-300 ${i === active ? "w-5" : "w-1.5 opacity-35"}`} />
             </button>
           ))}
         </div>
@@ -395,7 +367,7 @@ export default function FocusStage({ items, tr }: { items: FocusArea[]; tr: Dict
             <Fragment key={it.id}>
               <div
                 aria-hidden
-                className={i ? "h-[30vh] md:h-[22vh]" : ""}
+                className={i ? "h-[8vh]" : ""}
                 ref={(el) => {
                   refs.current[i] = el;
                 }}

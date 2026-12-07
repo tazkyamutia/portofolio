@@ -229,8 +229,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee:hover .marquee-track,
-  .skill-band.is-paused .marquee-track {
+  .marquee:hover .marquee-track {
     animation-play-state: paused !important;
   }
 }
@@ -257,14 +256,12 @@ body {
   white-space: nowrap;
 }
 
-.ribbon:hover .marquee-track,
-.ribbons.is-paused .marquee-track {
+.ribbon:hover .marquee-track {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ribbon:hover .marquee-track,
-  .ribbons.is-paused .marquee-track {
+  .ribbon:hover .marquee-track {
     animation-play-state: paused !important;
   }
 }
@@ -336,9 +333,27 @@ html.has-cute-cursor * {
 
 html.has-cute-cursor input,
 html.has-cute-cursor textarea,
-html.has-cute-cursor select,
 html.has-cute-cursor [contenteditable="true"] {
   cursor: text !important;
+}
+
+html.has-cute-cursor select,
+html.has-cute-cursor input[type="checkbox"],
+html.has-cute-cursor input[type="radio"],
+html.has-cute-cursor input[type="file"] {
+  cursor: pointer !important;
+}
+
+html.has-cute-cursor :disabled {
+  cursor: not-allowed !important;
+}
+
+.arrow-cursor.is-field {
+  opacity: 0;
+}
+
+.arrow-cursor {
+  transition: opacity 0.15s ease;
 }
 
 /* ---------- Reel proyek: berhenti saat disorot / difokus keyboard ---------- */
@@ -952,165 +967,6 @@ body::after {
   }
 }
 
-/* ===== Kartu Fokus di HP: tumpukan yang diketuk ===== */
-
-/* Posisi di tumpukan: --p 0 = paling depan; kartu belakang mengintip di bawah */
-
-.deck-card {
-  transform: translateY(calc(var(--p, 0) * 15px)) scale(calc(1 - var(--p, 0) * 0.055));
-  transform-origin: 50% 100%;
-  filter: brightness(calc(1 - var(--p, 0) * 0.13));
-  box-shadow: 0 26px 50px -28px rgba(0, 0, 0, 0.75);
-  transition: transform 0.55s cubic-bezier(0.3, 1.25, 0.4, 1), filter 0.4s ease;
-}
-
-.deck-card.is-on {
-  box-shadow: 0 30px 60px -26px rgba(0, 0, 0, 0.8), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-/* Kartu yang diketuk terlempar ke samping, lalu terselip ke belakang */
-
-.deck-card.is-out {
-  transform: translate(86%, -5%) rotate(11deg);
-  transition: transform 0.34s cubic-bezier(0.55, 0, 0.8, 0.4);
-}
-
-/* Saat pertama terlihat: tumpukan naik lalu kartu belakang mengembang */
-
-.deck-stack {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.deck.is-in .deck-stack {
-  opacity: 1;
-  transform: none;
-}
-
-.deck:not(.is-in) .deck-card {
-  transform: none;
-}
-
-.deck.is-in .deck-card {
-  transition-delay: calc(0.25s + var(--i, 0) * 0.08s);
-}
-
-.deck.is-in .deck-card.is-out,
-.deck.is-used .deck-card {
-  transition-delay: 0s;
-}
-
-/* Kartu depan "mengintip" ke samping berkala sampai pertama kali diketuk */
-
-.deck.is-in:not(.is-used) .deck-card.is-on {
-  animation: deck-peek 3.2s ease-in-out 1.6s infinite;
-}
-
-@keyframes deck-peek {
-  0%,
-  55%,
-  100% {
-    transform: none;
-  }
-  68% {
-    transform: translate(16px, -6px) rotate(3deg);
-  }
-  80% {
-    transform: none;
-  }
-}
-
-/* Cincin rose berdenyut dan lencana jari */
-
-.tap-ring {
-  animation: tap-ring 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-}
-
-@keyframes tap-ring {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.99);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.04);
-  }
-}
-
-.tap-badge {
-  animation: tap-badge-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 0.9s both;
-  box-shadow: 0 8px 18px -8px var(--accent);
-}
-
-@keyframes tap-badge-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-.tap-finger {
-  animation: tap-finger 1.8s ease-in-out infinite;
-}
-
-@keyframes tap-finger {
-  0%,
-  60%,
-  100% {
-    transform: none;
-  }
-  70% {
-    transform: translateY(2px) scale(0.85);
-  }
-}
-
-.deck.is-used .tap-ring,
-.deck.is-used .tap-badge {
-  display: none;
-}
-
-.deck-hint {
-  transition: opacity 0.4s ease;
-}
-
-.deck.is-used .deck-hint {
-  opacity: 0.55;
-}
-
-.tap-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.deck.is-used .tap-dot::after {
-  animation: none;
-}
-
-/* Ilustrasi kartu depan tergambar ulang lalu melayang */
-
-.deck-card.is-on .deck-visual > div {
-  animation: deck-float 4.5s ease-in-out 1.4s infinite;
-}
-
-@keyframes deck-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.deck-visual {
-  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.55);
-}
-
 .draw path,
 .draw rect,
 .draw circle {
@@ -1125,65 +981,13 @@ body::after {
   }
 }
 
-.chip-pop {
-  animation: chip-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-@keyframes chip-pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.85);
-  }
-}
-
-.deck-dot {
-  transition: width 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.3s ease;
-}
-
 /* Tetap jalan (lebih lembut) di mode kurangi animasi */
 
 @media (prefers-reduced-motion: reduce) {
-  .deck-card {
-    transition: transform 0.45s ease, filter 0.4s ease !important;
-  }
-  .deck-card.is-out {
-    transition: transform 0.3s ease-in !important;
-  }
-  .deck-stack {
-    transition: opacity 0.5s ease, transform 0.6s ease !important;
-  }
-  .deck.is-in:not(.is-used) .deck-card.is-on {
-    animation: deck-peek 3.6s ease-in-out 1.6s infinite !important;
-  }
-  .tap-ring {
-    animation: tap-ring 2.2s ease-out infinite !important;
-  }
-  .tap-badge {
-    animation: tap-badge-in 0.4s ease 0.9s both !important;
-  }
-  .tap-finger {
-    animation: tap-finger 2s ease-in-out infinite !important;
-  }
-  .tap-dot::after {
-    animation: live-ping 2.4s ease-out infinite !important;
-  }
-  .deck.is-used .tap-dot::after {
-    animation: none !important;
-  }
   .draw path,
   .draw rect,
   .draw circle {
     animation: deck-draw 1.2s ease forwards !important;
-  }
-  .chip-pop {
-    animation: chip-pop 0.4s ease both !important;
-  }
-  .deck-card.is-on .deck-visual > div {
-    animation: deck-float 6s ease-in-out 1.4s infinite !important;
-  }
-  .deck-dot,
-  .deck-hint {
-    transition: width 0.3s ease, opacity 0.3s ease !important;
   }
 }
 
@@ -1743,8 +1547,7 @@ html {
 
 /* Paragraf dan blok muncul bergiliran */
 
-.about.will-in .about-fade,
-.about.will-in .about-chip {
+.about.will-in .about-fade {
   opacity: 0;
 }
 
@@ -1995,7 +1798,38 @@ html {
 }
 
 /* Animasi dijeda saat bagiannya di luar layar (diatur OffscreenPause); harus di akhir file supaya menang */
+
 .is-off,
 .is-off * {
   animation-play-state: paused !important;
+}
+
+/* Kartu Fokus di HP: masuk berurutan dari kanan, panah petunjuk bergeser pelan sampai kartu digeser */
+
+.fdeck .fdeck-card {
+  opacity: 0;
+  transform: translateX(28px);
+}
+
+.fdeck.is-in .fdeck-card {
+  animation: fdeck-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes fdeck-in {
+  to { opacity: 1; transform: none; }
+}
+
+.fdeck-swipe {
+  animation: fdeck-swipe 1.6s ease-in-out infinite;
+}
+
+@keyframes fdeck-swipe {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fdeck.is-in .fdeck-card { animation: fdeck-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both !important; animation-delay: calc(var(--i) * 90ms) !important; }
+  .fdeck-swipe { animation: fdeck-swipe 1.6s ease-in-out infinite !important; }
 }

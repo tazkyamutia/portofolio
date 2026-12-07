@@ -32,6 +32,9 @@ export default function ArrowCursor() {
       place();
       const hot = !!(e.target as Element | null)?.closest("a, button, [role='button'], label, summary, select");
       root.current?.classList.toggle("is-hot", hot);
+      // Di kolom isian, panah kustom disembunyikan supaya kursor teks bawaan terlihat jelas
+      const field = !!(e.target as Element | null)?.closest("input, textarea, [contenteditable='true']");
+      root.current?.classList.toggle("is-field", field);
     };
     const leave = () => {
       shown = false;

@@ -15,7 +15,7 @@ function plan(text: string): Step[] {
   if (last.length < 5) return [{ add: text }];
   const k = Math.ceil(last.length * 0.5);
   const typo = last.slice(0, k) + last[k + 1] + last[k];
-  return [{ add: head + typo }, { wait: 420 }, { del: 2 }, { wait: 160 }, { add: last.slice(k) }];
+  return [{ add: head + typo }, { wait: 220 }, { del: 2 }, { wait: 90 }, { add: last.slice(k) }];
 }
 
 export default function TypedLine({ text, delay = 700, className = "" }: { text: string; delay?: number; className?: string }) {
@@ -35,7 +35,7 @@ export default function TypedLine({ text, delay = 700, className = "" }: { text:
           for (let i = 0; i < s.del && alive; i++) {
             cur = cur.slice(0, -1);
             setShown(cur);
-            await sleep(75);
+            await sleep(45);
           }
         } else {
           for (const ch of s.add) {
@@ -43,7 +43,8 @@ export default function TypedLine({ text, delay = 700, className = "" }: { text:
             cur += ch;
             setShown(cur);
             // Ritme manusiawi: sedikit acak, jeda lebih lama setelah spasi
-            await sleep(ch === " " ? 90 : 38 + Math.random() * 48);
+            // Cukup cepat supaya kalimat utama terbaca dalam sekitar satu detik
+            await sleep(ch === " " ? 40 : 16 + Math.random() * 20);
           }
         }
       }

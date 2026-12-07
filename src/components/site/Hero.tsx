@@ -224,7 +224,7 @@ export default function Hero({
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.45, ease }}>
               {/* Headline diketik seperti di terminal saat halaman pertama dibuka */}
               <p className="mt-[clamp(0.9rem,3.5svh,2rem)] max-w-[42ch] font-mono text-[14px] leading-[1.6] text-ink sm:mt-5 sm:text-[15px] sm:leading-[1.7] md:text-lg">
-                <TypedLine text={p.headline} delay={750} />
+                <TypedLine text={p.headline} delay={350} />
               </p>
               {p.intro ? (
                 <p className="hero-intro mt-[clamp(0.6rem,2svh,1.25rem)] max-w-md border-l-2 border-accent pl-3.5 text-[13px] leading-relaxed text-ink/75 sm:mt-4 sm:pl-4 sm:text-sm">
