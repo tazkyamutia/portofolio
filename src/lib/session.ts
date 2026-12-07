@@ -13,7 +13,8 @@ export async function createToken() {
 }
 
 export async function verifyToken(token?: string) {
-  if (!token || !process.env.AUTH_SECRET) return false;
+  // Kunci yang terlalu pendek membuat token bisa dipalsukan, jadi ditolak sama sekali
+  if (!token || (process.env.AUTH_SECRET ?? "").length < 32) return false;
   try {
     await jwtVerify(token, key());
     return true;

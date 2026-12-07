@@ -1,6 +1,7 @@
 import SmoothScroll from "@/components/site/SmoothScroll";
 import MotionProvider from "@/components/site/MotionProvider";
 import ArrowCursor from "@/components/site/ArrowCursor";
+import OffscreenPause from "@/components/site/OffscreenPause";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 
@@ -13,6 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <SmoothScroll />
       <ArrowCursor />
+      <OffscreenPause />
       <MotionProvider>{children}</MotionProvider>
     </>
   );

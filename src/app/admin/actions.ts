@@ -6,19 +6,27 @@ import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { SESSION_COOKIE, createToken } from "@/lib/session";
+import { blockedFor, clientIp, record, reset } from "@/lib/rate-limit";
 import { getResource, profileFields, type Field } from "@/lib/resources";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; saved?: boolean };
 
 // ---------- Auth ----------
 export async function login(_: FormState, form: FormData): Promise<FormState> {
+  // Kunci sementara setelah 5 kali salah dari IP yang sama, supaya password tidak bisa ditebak beruntun
+  const ip = await clientIp();
+  const wait = blockedFor("login", ip);
+  if (wait) return { error: `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(wait / 60)} menit.` };
+  if ((process.env.AUTH_SECRET ?? "").length < 32) return { error: "AUTH_SECRET di .env minimal 32 karakter acak." };
   const given = Buffer.from(String(form.get("password") ?? ""));
   const expected = Buffer.from(process.env.ADMIN_PASSWORD ?? "");
   const ok = expected.length > 0 && given.length === expected.length && timingSafeEqual(given, expected);
   if (!ok) {
+    record("login", ip);
     await new Promise((r) => setTimeout(r, 600));
     return { error: "Password salah." };
   }
+  reset("login", ip);
   (await cookies()).set(SESSION_COOKIE, await createToken(), {
     httpOnly: true,
     sameSite: "lax",

@@ -114,7 +114,7 @@ export default function ContactForm({ lang, tr, email }: { lang: Lang; tr: Dict[
       </label>
 
       {/* Server bermasalah: isian tetap ada, ada jalan keluar lewat email */}
-      {state.failed ? (
+      {state.failed || state.limited ? (
         <div role="alert" className="flex gap-3 rounded-xl border border-[#f19a92]/50 bg-[#f19a92]/10 p-4 text-sm">
           <span className="mt-0.5 text-[#f7b2ab]">
             <ErrIcon />
@@ -122,7 +122,7 @@ export default function ContactForm({ lang, tr, email }: { lang: Lang; tr: Dict[
           <div>
             <p className="font-medium text-ink">{tr.failTitle}</p>
             <p className="mt-1 text-muted">
-              {tr.failBody}
+              {state.limited ? tr.limited : tr.failBody}
               {email ? (
                 <>
                   {" "}

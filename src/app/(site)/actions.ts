@@ -1,6 +1,7 @@
 "use server";
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { blockedFor, clientIp, record } from "@/lib/rate-limit";
 
 type Field = "name" | "email" | "body";
 
@@ -12,6 +13,7 @@ type Field = "name" | "email" | "body";
 export type ContactState = {
   ok?: boolean;
   failed?: boolean;
+  limited?: boolean;
   errors?: Partial<Record<Field, true>>;
   values?: Partial<Record<Field, string>>;
 };
@@ -28,6 +30,11 @@ export async function sendMessage(_: ContactState, form: FormData): Promise<Cont
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = true;
   if (body.length < 10) errors.body = true;
   if (Object.keys(errors).length) return { errors, values };
+
+  // Batasi banjir pesan dari satu IP (spam otomatis), isian tetap dikembalikan
+  const ip = await clientIp();
+  if (blockedFor("contact", ip)) return { limited: true, values };
+  record("contact", ip);
 
   try {
     await db.message.create({ data: { name: name.slice(0, 120), email: email.slice(0, 200), body: body.slice(0, 5000) } });

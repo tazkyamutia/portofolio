@@ -1993,3 +1993,9 @@ html {
   .contact-done { animation: contact-in 0.5s cubic-bezier(.2,.7,.2,1) both !important; }
   .contact-check { animation: contact-draw 0.5s 0.2s ease-out forwards !important; }
 }
+
+/* Animasi dijeda saat bagiannya di luar layar (diatur OffscreenPause); harus di akhir file supaya menang */
+.is-off,
+.is-off * {
+  animation-play-state: paused !important;
+}

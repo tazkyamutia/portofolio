@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import { db } from "@/lib/db";
 
 /*
@@ -9,6 +10,7 @@ import { db } from "@/lib/db";
   - Diambil sekali lewat layanan Microlink, lalu disimpan di .cache/shots.
     Kunjungan berikutnya langsung dari file lokal, tanpa memanggil layanan luar lagi.
   - Nama file memuat hash URL, jadi kalau URL demo diganti di CMS, screenshot otomatis diperbarui.
+  - Disimpan sebagai WebP 1200px (bukan JPEG 1440px mentah) supaya jauh lebih ringan di HP.
 */
 export const runtime = "nodejs";
 
@@ -28,7 +30,7 @@ async function capture(url: string): Promise<Buffer | null> {
   try {
     const res = await fetch(api, { signal: AbortSignal.timeout(45_000) });
     if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) return null;
-    return Buffer.from(await res.arrayBuffer());
+    return shrink(Buffer.from(await res.arrayBuffer()));
   } catch {
     return null;
   }
@@ -41,9 +43,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   if (!url || !/^https?:\/\//i.test(url)) return new Response(null, { status: 404 });
 
   const hash = createHash("sha1").update(url).digest("hex").slice(0, 10);
-  const file = path.join(DIR, `${slug.replace(/[^a-z0-9-]/gi, "")}-${hash}.jpg`);
+  const base = path.join(DIR, `${slug.replace(/[^a-z0-9-]/gi, "")}-${hash}`);
+  const file = `${base}.webp`;
 
   let img: Buffer | null = await readFile(file).catch(() => null);
+  // Screenshot lama (JPEG) dikonversi sekali, tanpa memanggil layanan luar lagi
+  if (!img) {
+    const old = await readFile(`${base}.jpg`).catch(() => null);
+    if (old) {
+      img = await shrink(old);
+      if (img) await writeFile(file, img);
+    }
+  }
   if (!img) {
     let job = inflight.get(file);
     if (!job) {
@@ -63,8 +74,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
 
   return new Response(new Uint8Array(img), {
     headers: {
-      "Content-Type": "image/jpeg",
+      "Content-Type": "image/webp",
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
     },
   });
+}
+
+async function shrink(buf: Buffer): Promise<Buffer | null> {
+  try {
+    return await sharp(buf).resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+  } catch {
+    return null;
+  }
 }

@@ -113,7 +113,7 @@ function Card({
           <p className="max-w-sm leading-relaxed text-bg/70">{it.description}</p>
           {outputs.length ? (
             <div className="mt-5">
-              <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-bg/45 uppercase">{outputsLabel}</p>
+              <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-bg/70 uppercase">{outputsLabel}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {outputs.map((o) => (
                   <li key={o} className="rounded-full border border-bg/15 px-3 py-1 text-xs text-bg/80">
@@ -234,7 +234,7 @@ function MobileDeck({ items, tr }: { items: FocusArea[]; tr: Dict["focus"] }) {
               <p className="mt-4 text-[15px] leading-relaxed text-bg/75">{it.description}</p>
               {outputs.length ? (
                 <div className="mt-auto pt-4">
-                  <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-bg/50 uppercase">{tr.outputsLabel}</p>
+                  <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-bg/70 uppercase">{tr.outputsLabel}</p>
                   <ul key={on ? "on" : "off"} className="flex flex-wrap gap-1.5">
                     {outputs.map((o, k) => (
                       <li
@@ -270,7 +270,7 @@ function MobileDeck({ items, tr }: { items: FocusArea[]; tr: Dict["focus"] }) {
 
       {/* Petunjuk teks dan penanda kartu; titik bisa diketuk untuk langsung ke kartu itu */}
       <div className="mt-1 flex items-center justify-between gap-3">
-        <p className="deck-hint flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-bg/60">
+        <p className="deck-hint flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-bg/75">
           <span aria-hidden className="tap-dot relative inline-block size-2 rounded-full bg-accent" />
           {tr.tapHint}
         </p>
@@ -340,12 +340,12 @@ export default function FocusStage({ items, tr }: { items: FocusArea[]; tr: Dict
     >
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
         <div className="md:sticky md:top-28 md:self-start">
-          <p className="eyebrow mb-4 !text-bg/60">01 — {tr.label}</p>
+          <p className="eyebrow mb-4 !text-bg/75">01 — {tr.label}</p>
           <h2 className="max-w-md font-serif text-[clamp(1.75rem,3.2vw,2.6rem)] leading-[1.05]">
             {tr.titleA} <em className="text-accent">{tr.titleEm}</em>
             {tr.titleB}
           </h2>
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-bg/65">{tr.lead}</p>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-bg/80">{tr.lead}</p>
 
           {/* Daftar bidang yang ikut menyala sesuai kartu yang sedang dibaca; bisa diklik untuk melompat */}
           <ol className="mt-8 hidden md:block" aria-label={tr.list}>
@@ -356,7 +356,7 @@ export default function FocusStage({ items, tr }: { items: FocusArea[]; tr: Dict
                   onClick={() => go(i)}
                   aria-current={active === i ? "step" : undefined}
                   className={`group flex w-full items-center gap-3 py-1.5 text-left font-mono text-xs transition-colors ${
-                    active === i ? "text-bg" : "text-bg/45 hover:text-bg/80"
+                    active === i ? "text-bg" : "text-bg/70 hover:text-bg"
                   }`}
                 >
                   <span className="text-accent">{pad(i + 1)}</span>
@@ -376,7 +376,7 @@ export default function FocusStage({ items, tr }: { items: FocusArea[]; tr: Dict
               {pad(active + 1)}
             </span>
             <div className="mb-3 flex-1">
-              <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-bg/45 uppercase">
+              <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-bg/70 uppercase">
                 {pad(active + 1)} / {pad(items.length)}
               </p>
               <div className="h-px w-full max-w-40 bg-bg/15">
