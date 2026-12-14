@@ -37,13 +37,17 @@ export default function Cover({
           </defs>
           <rect width="100%" height="100%" fill={`url(#g-${title.length})`} />
         </svg>
-        <span className="relative font-serif text-[clamp(1.75rem,4vw,3.25rem)] italic text-accent">{title}</span>
+        <span className="relative font-serif font-semibold text-[clamp(1.75rem,4vw,3.25rem)] italic text-accent">{title}</span>
       </div>
       {shot && !failed ? (
         <img
           src={`/api/shot/${shot}`}
           alt={`Tampilan ${title}`}
           loading="lazy"
+          // Gambar dari cache bisa selesai dimuat sebelum React memasang onLoad; cek langsung saat elemen terpasang
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+          }}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${className}`}

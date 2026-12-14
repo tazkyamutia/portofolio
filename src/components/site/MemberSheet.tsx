@@ -126,10 +126,10 @@ export default function MemberSheet({
               <span aria-hidden className="absolute -inset-1.5 -z-0 rounded-[20px] border border-accent/40" />
             </div>
             <div className="min-w-0 pr-8">
-              <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
+              <p className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
                 {org} · {String(index + 1).padStart(2, "0")}/{String(n).padStart(2, "0")}
               </p>
-              <h3 id="member-name" className="mt-2 font-serif text-[1.65rem] leading-[1.05] font-semibold">
+              <h3 id="member-name" className="mt-2 h-card">
                 {p.name}
               </h3>
               <p className="mt-1.5 text-sm text-accent">{p.role}</p>

@@ -54,6 +54,8 @@ export const resources: Resource[] = [
       { name: "org", label: "Organisasi / perusahaan", type: "text", required: true },
       { name: "logoUrl", label: "Logo organisasi", type: "image", help: "PNG berlatar transparan paling bagus. Kosongkan untuk memakai inisial" },
       { name: "team", label: "Anggota tim", type: "textarea", help: "Satu orang per baris: Nama | Peran | URL foto | Instagram | LinkedIn | Web. Tautan boleh dikosongkan" },
+      { name: "roles", label: "Beberapa peran (opsional)", type: "textarea", help: "Kalau punya lebih dari satu peran di organisasi ini. Satu per baris: Peran | Periode | Keterangan | PDF sertifikat (opsional, mis. /certs/nama.pdf, taruh gambar pratinjau .webp bernama sama di folder yang sama). Terbaru di atas" },
+      { name: "rolesEn", label: "Beberapa peran (EN)", type: "textarea", help: "Same format: Role | Period | Note | Certificate PDF" },
       { name: "kind", label: "Jenis", type: "text", help: "Magang, Organisasi, Kepanitiaan, Kompetisi, Kerja" },
       { name: "kindEn", label: "Jenis (EN)", type: "text", help: "Internship, Organisation, Committee, Competition, Work" },
       { name: "period", label: "Periode", type: "text", required: true, help: "mis. Jan 2025 – Jun 2025" },

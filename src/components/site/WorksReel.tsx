@@ -29,7 +29,7 @@ function Card({ p, i, tr, hidden }: { p: Project; i: number; tr: Dict["work"]; h
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <span className="font-serif text-base leading-tight font-semibold md:text-lg">{p.title}</span>
-        <span className="font-mono text-[11px] tracking-[0.15em] whitespace-nowrap text-muted uppercase">
+        <span className="font-mono text-[11px] tracking-[0.14em] whitespace-nowrap text-muted uppercase">
           {String(i + 1).padStart(2, "0")}
         </span>
       </div>
@@ -186,15 +186,40 @@ function MobileReel({ projects, tr }: { projects: Project[]; tr: Dict["work"] })
 }
 
 export default function WorksReel({ projects, tr }: { projects: Project[]; tr: Dict["work"] }) {
+  // Tombol jeda: pengunjung touch/keyboard juga bisa menghentikan baris yang bergerak (WCAG 2.2.2)
+  const [paused, setPaused] = useState(false);
   if (!projects.length) return null;
   const second = [...projects.slice(Math.ceil(projects.length / 2)), ...projects.slice(0, Math.ceil(projects.length / 2))];
   return (
     <>
       <MobileReel projects={projects} tr={tr} />
       {/* Laptop: dua baris berlawanan arah (desain asli), ukuran kartu dibuat lebih ringkas */}
-      <div className="hidden gap-10 md:grid">
-        <Row projects={projects} tr={tr} dur={100} />
-        <Row projects={second} tr={tr} dur={120} reverse decorative />
+      <div className={`reel hidden md:block ${paused ? "is-paused" : ""}`}>
+        <div className="wrap -mt-6 mb-6 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setPaused((v) => !v)}
+            aria-pressed={paused}
+            className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-line py-1 pr-4 pl-1.5 text-[13px] text-muted transition-colors hover:border-accent hover:text-ink focus-visible:border-accent"
+          >
+            <span className="grid size-7 place-items-center rounded-full bg-bg text-ink transition-colors group-hover:bg-accent group-hover:text-accent-ink">
+              {paused ? (
+                <svg viewBox="0 0 16 16" className="size-3" aria-hidden>
+                  <path d="M5 3v10l8-5z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" className="size-3" aria-hidden>
+                  <path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor" />
+                </svg>
+              )}
+            </span>
+            {paused ? tr.play : tr.pause}
+          </button>
+        </div>
+        <div className="grid gap-10">
+          <Row projects={projects} tr={tr} dur={100} />
+          <Row projects={second} tr={tr} dur={120} reverse decorative />
+        </div>
       </div>
     </>
   );

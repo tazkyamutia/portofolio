@@ -19,7 +19,7 @@ function LocalTime() {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <span className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase lg:inline-flex">
+    <span className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-muted uppercase lg:inline-flex">
       <span className="live-dot" aria-hidden />
       <span>
         Bandung <span className="text-ink tabular-nums">{t || "--:--"}</span> WIB
@@ -237,7 +237,7 @@ export default function Nav({
                 style={{ animationDelay: `${80 + i * 60}ms` }}
               >
                 <span className="font-mono text-xs text-accent">0{i + 1}</span>
-                <span className="font-serif text-3xl transition-transform duration-300 group-active:translate-x-1">{labels[id]}</span>
+                <span className="font-serif font-semibold text-3xl transition-transform duration-300 group-active:translate-x-1">{labels[id]}</span>
               </a>
             ))}
             {cvUrl ? (
@@ -251,7 +251,7 @@ export default function Nav({
                 {tr.cv}
               </a>
             ) : null}
-            <p className="menu-item mt-auto flex items-center gap-2 pb-8 font-mono text-[11px] tracking-[0.12em] text-muted uppercase" style={{ animationDelay: "420ms" }}>
+            <p className="menu-item mt-auto flex items-center gap-2 pb-8 font-mono text-[11px] tracking-[0.14em] text-muted uppercase" style={{ animationDelay: "420ms" }}>
               <span className="live-dot" aria-hidden /> Bandung, Indonesia
             </p>
           </div>

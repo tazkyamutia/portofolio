@@ -53,7 +53,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
             <div>
               <p className="eyebrow mb-4">{project.subtitle}</p>
-              <h1 className="font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.95]">{project.title}</h1>
+              <h1 className="font-serif font-semibold text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.95]">{project.title}</h1>
             </div>
             <p className="text-lg leading-relaxed text-muted">{project.summary}</p>
           </div>
@@ -89,7 +89,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="my-20 grid gap-14 md:my-28">
               {blocks.map(([k, v], i) => (
                 <section key={k} className="grid gap-4 border-t border-line pt-8 md:grid-cols-[1fr_2fr] md:gap-12">
-                  <h2 className="font-serif text-3xl md:text-3xl">
+                  <h2 className="h-card">
                     <span className="mr-3 font-mono text-xs align-middle text-muted">{String(i + 1).padStart(2, "0")}</span>
                     {k}
                   </h2>
@@ -107,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="wrap flex items-end justify-between gap-6">
               <div>
                 <p className="eyebrow mb-3">{tr.project.next}</p>
-                <p className="font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none transition-transform duration-500 group-hover:translate-x-2">{next.title}</p>
+                <p className="font-serif font-semibold text-[clamp(2rem,4.5vw,3.5rem)] leading-none transition-transform duration-500 group-hover:translate-x-2">{next.title}</p>
               </div>
               <span className="grid size-14 shrink-0 place-items-center rounded-full border border-line text-xl transition-all group-hover:border-ink group-hover:bg-ink group-hover:text-bg" aria-hidden>
                 →

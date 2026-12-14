@@ -90,12 +90,15 @@ model Experience {
   logoUrl     String @default("")
   // Anggota tim, satu per baris: Nama | Peran | URL foto
   team        String @default("")
+  // Beberapa peran di organisasi yang sama, satu per baris: Peran | Periode | Keterangan
+  roles       String @default("")
   order       Int    @default(0)
   // Versi bahasa Inggris (kosong = pakai versi Indonesia)
   titleEn       String @default("")
   kindEn        String @default("")
   periodEn      String @default("")
   descriptionEn String @default("")
+  rolesEn       String @default("")
 }
 
 model Skill {

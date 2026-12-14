@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, Cormorant_Garamond, DM_Mono, Manrope } from "next/font/google";
+import { Caveat, Cormorant_Garamond, DM_Mono, Manrope, Silkscreen, VT323 } from "next/font/google";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/lang";
 import { localize } from "@/lib/i18n";
@@ -16,7 +16,10 @@ const serif = Cormorant_Garamond({
   variable: "--font-serif-display",
 });
 // Tulisan tangan untuk kartu portofolio bergaya scrapbook
-const script = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-script" });
+const script = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-caveat" });
+// Huruf piksel untuk layar monitor retro di hero
+const pixel = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-pixel" });
+const term = VT323({ subsets: ["latin"], weight: "400", variable: "--font-term" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -37,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   return (
     <html lang={lang}>
-      <body className={`${geist.variable} ${mono.variable} ${serif.variable} ${script.variable}`}>{children}</body>
+      <body className={`${geist.variable} ${mono.variable} ${serif.variable} ${script.variable} ${pixel.variable} ${term.variable}`}>{children}</body>
     </html>
   );
 }

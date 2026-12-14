@@ -153,10 +153,10 @@ export default function ScrapCard({
                 <p className="font-serif text-[2.4rem] leading-[0.82] font-bold tracking-[-0.01em] uppercase">
                   {labels.kicker}
                 </p>
-                <p className="scrap-name mt-1 font-[family-name:var(--font-script)] text-[2.45rem] leading-[0.85] font-bold text-[#ac4e5c]">
+                <p className="scrap-name mt-1 font-script text-[2.45rem] leading-[0.85] font-bold text-[#ac4e5c]">
                   {scriptName}
                 </p>
-                {lastName ? <p className="font-[family-name:var(--font-script)] text-[1.35rem] leading-none text-[#ac4e5c]/80">{lastName}</p> : null}
+                {lastName ? <p className="font-script text-[1.35rem] leading-none text-[#ac4e5c]/80">{lastName}</p> : null}
                 <p className="mt-auto max-w-[11rem] font-mono text-[8.5px] leading-snug tracking-[0.16em] text-[#3b2629]/70 uppercase">{role}</p>
                 <div className="mt-2 flex items-center gap-1.5">
                   <Star className="scrap-star size-5" />
@@ -188,10 +188,10 @@ export default function ScrapCard({
             <span aria-hidden className="absolute top-0 bottom-0 left-9 w-px bg-[#ca818a]/50" />
             <div className="relative grid h-full grid-cols-[1fr_auto] gap-3 py-4 pr-5 pl-12">
               <div className="flex min-w-0 flex-col">
-                <p className="font-[family-name:var(--font-script)] text-[1.6rem] leading-none font-bold text-[#ac4e5c]">{labels.notes}</p>
+                <p className="font-script text-[1.6rem] leading-none font-bold text-[#ac4e5c]">{labels.notes}</p>
                 {/* Sisi belakang khusus kontak; langkah kerja sudah dijelaskan di bagian Fokus */}
                 <p className="mt-4 font-mono text-[8.5px] tracking-[0.14em] text-[#3b2629]/55 uppercase">{labels.found}</p>
-                {email ? <p className="mt-0.5 truncate font-[family-name:var(--font-script)] text-[1.2rem] leading-tight font-bold">{email}</p> : null}
+                {email ? <p className="mt-0.5 truncate font-script text-[1.2rem] leading-tight font-bold">{email}</p> : null}
                 <svg viewBox="0 0 160 14" className="mt-1 h-3 w-40 text-[#ac4e5c]" aria-hidden>
                   <path d="M2 9C30 3 60 3 90 7C115 10 138 11 158 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
@@ -206,7 +206,7 @@ export default function ScrapCard({
                   <div className="h-[86px] w-[72px] overflow-hidden bg-[#e9c8b7]">
                     {casual ? <img src={casual} alt="" className="h-full w-full object-cover object-top" /> : null}
                   </div>
-                  <p className="absolute inset-x-0 bottom-0.5 text-center font-[family-name:var(--font-script)] text-[0.8rem] leading-none">
+                  <p className="absolute inset-x-0 bottom-0.5 text-center font-script text-[0.8rem] leading-none">
                     {firstName}, {labels.offDuty}
                   </p>
                 </div>

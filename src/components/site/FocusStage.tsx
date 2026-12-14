@@ -103,7 +103,7 @@ function Card({
       className="sticky origin-top-left rounded-2xl border border-bg/10 bg-ink p-6 shadow-[0_-18px_40px_-24px_rgba(0,0,0,0.6)] [--stick:6rem] md:p-8 md:[--stick:7rem]"
     >
       <div className="flex items-baseline justify-between gap-4 border-b border-bg/15 pb-4">
-        <h3 className="font-serif text-[clamp(1.6rem,3vw,2.4rem)] leading-none italic">{it.title}</h3>
+        <h3 className="h-card">{it.title}</h3>
         <span className="font-mono text-xs text-accent">
           {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
@@ -113,7 +113,7 @@ function Card({
           <p className="max-w-sm leading-relaxed text-bg/70">{it.description}</p>
           {outputs.length ? (
             <div className="mt-5">
-              <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-bg/70 uppercase">{outputsLabel}</p>
+              <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-bg/70 uppercase">{outputsLabel}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {outputs.map((o) => (
                   <li key={o} className="rounded-full border border-bg/15 px-3 py-1 text-xs text-bg/80">
@@ -202,7 +202,7 @@ function MobileDeck({ items, tr }: { items: FocusArea[]; tr: Dict["focus"] }) {
               style={{ ["--i" as string]: i }}
             >
               <div className="flex items-baseline justify-between gap-3 border-b border-bg/15 pb-3">
-                <h3 className="font-serif text-[1.55rem] leading-none italic">{it.title}</h3>
+                <h3 className="h-card">{it.title}</h3>
                 <span className="font-mono text-xs text-accent">
                   {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                 </span>
@@ -308,12 +308,12 @@ export default function FocusStage({ items, tr }: { items: FocusArea[]; tr: Dict
   return (
     <section
       id="fokus"
-      className="focus-band relative z-10 -mt-[100svh] rounded-t-[28px] bg-ink pt-20 pb-16 text-bg shadow-[0_-30px_60px_-30px_rgba(0,0,0,0.35)] md:pt-28 md:pb-24"
+      className="focus-band relative z-20 rounded-t-[28px] bg-ink pt-20 pb-16 text-bg shadow-[0_-30px_60px_-30px_rgba(0,0,0,0.35)] md:pt-28 md:pb-24"
     >
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
         <div className="md:sticky md:top-28 md:self-start">
-          <p className="eyebrow mb-4 !text-bg/75">01 — {tr.label}</p>
-          <h2 className="max-w-md font-serif text-[clamp(1.75rem,3.2vw,2.6rem)] leading-[1.05]">
+          <p className="eyebrow mb-4 !text-bg/75">02 — {tr.label}</p>
+          <h2 className="h-section max-w-md">
             {tr.titleA} <em className="text-accent">{tr.titleEm}</em>
             {tr.titleB}
           </h2>
@@ -344,11 +344,11 @@ export default function FocusStage({ items, tr }: { items: FocusArea[]; tr: Dict
 
           {/* Nomor besar bergaris tepi untuk kartu yang aktif, plus bilah progres */}
           <div aria-hidden className="mt-10 hidden items-end gap-5 md:flex">
-            <span key={active} className="focus-num font-serif text-[clamp(6rem,10vw,9rem)] leading-[0.8] italic">
+            <span key={active} className="focus-num font-serif font-semibold text-[clamp(6rem,10vw,9rem)] leading-[0.8] italic">
               {pad(active + 1)}
             </span>
             <div className="mb-3 flex-1">
-              <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-bg/70 uppercase">
+              <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-bg/70 uppercase">
                 {pad(active + 1)} / {pad(items.length)}
               </p>
               <div className="h-px w-full max-w-40 bg-bg/15">

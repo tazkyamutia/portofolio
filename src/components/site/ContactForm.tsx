@@ -6,9 +6,9 @@ import type { Dict, Lang } from "@/lib/i18n";
 const input =
   "mt-2 w-full rounded-xl border bg-surface px-4 py-3 text-[15px] outline-none transition-colors placeholder:text-muted/70";
 const ok = "border-line focus:border-ink";
-// Merah muda terang: tetap terbaca (kontras > 4.5:1) di atas latar gelap, berbeda dari warna rose utama
-const bad = "border-[#f19a92] focus:border-[#f19a92]";
-const errText = "mt-1.5 flex items-center gap-1.5 text-sm text-[#f7b2ab]";
+// Warna error dari token --danger: terbaca (kontras > 4.5:1) di mode terang maupun gelap
+const bad = "border-danger focus:border-danger";
+const errText = "mt-1.5 flex items-center gap-1.5 text-sm text-danger";
 
 function ErrIcon() {
   return (
@@ -46,7 +46,7 @@ export default function ContactForm({ lang, tr, email }: { lang: Lang; tr: Dict[
             <path className="contact-check" d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="mt-4 font-serif text-3xl">{tr.thanks}</p>
+        <p className="mt-4 h-card">{tr.thanks}</p>
         <p className="mt-2 text-muted">{tr.thanksBody}</p>
         <button type="button" onClick={() => setClosed(state)} className="link-draw mt-5 text-sm text-ink">
           {tr.again}
@@ -115,8 +115,8 @@ export default function ContactForm({ lang, tr, email }: { lang: Lang; tr: Dict[
 
       {/* Server bermasalah: isian tetap ada, ada jalan keluar lewat email */}
       {state.failed || state.limited ? (
-        <div role="alert" className="flex gap-3 rounded-xl border border-[#f19a92]/50 bg-[#f19a92]/10 p-4 text-sm">
-          <span className="mt-0.5 text-[#f7b2ab]">
+        <div role="alert" className="flex gap-3 rounded-xl border border-danger/50 bg-danger/10 p-4 text-sm">
+          <span className="mt-0.5 text-danger">
             <ErrIcon />
           </span>
           <div>
