@@ -49,3 +49,6 @@ public/uploads/
 
 # contoh env aman untuk di-commit
 !.env.example
+
+# Database SQLite di server (dibuat otomatis oleh prisma/start.mjs)
+prisma/prod.db*

@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node prisma/start.mjs",
     "lint": "eslint",
     "db:setup": "prisma db push && tsx prisma/seed.ts && tsx prisma/update-copy.ts && tsx prisma/import-kroombox.ts && tsx prisma/update-role.ts && tsx prisma/refine-copy.ts && tsx prisma/team-kroombox.ts",
+    "db:export": "tsx prisma/export-content.ts && prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma/schema.sql",
     "postinstall": "prisma generate"
   },
   "dependencies": {
