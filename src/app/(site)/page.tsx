@@ -217,35 +217,38 @@ export default async function Home() {
               {certs.length ? (
                 <div>
                   <h3 className="eyebrow mb-3">{tr.about.certs}</h3>
-                  <ul className="border-t border-line">
-                    {certs.map((c) => (
-                      <li key={c.id} className="border-b border-line">
-                        {c.url ? (
-                          <a
-                            href={c.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="group flex min-h-14 items-center justify-between gap-4 py-3"
-                          >
-                            <span>
-                              {c.title}{" "}
-                              <span className="text-muted">· {c.issuer}</span>
-                            </span>
-                            <span className="text-sm text-muted transition-transform group-hover:translate-x-1">
-                              {c.year} ↗︎
-                            </span>
-                          </a>
-                        ) : (
-                          <div className="flex min-h-14 items-center justify-between gap-4 py-3">
-                            <span>
-                              {c.title}{" "}
-                              <span className="text-muted">· {c.issuer}</span>
-                            </span>
-                            <span className="text-sm text-muted">{c.year}</span>
-                          </div>
-                        )}
-                      </li>
-                    ))}
+                  {/* Kartu bergaya piagam: segel rose, penerbit, judul, tahun, dan tautan ke PDF aslinya */}
+                  <ul className="cert-grid">
+                    {certs.map((c) => {
+                      const body = (
+                        <>
+                          <span aria-hidden className="cert-seal">
+                            <span>★</span>
+                          </span>
+                          <span className="cert-issuer">{c.issuer}</span>
+                          <span className="cert-title">{c.title}</span>
+                          <span className="cert-foot">
+                            {c.year ? <span className="cert-year">{c.year}</span> : <span />}
+                            {c.url ? (
+                              <span className="cert-open">
+                                {tr.about.certView} <span aria-hidden>↗</span>
+                              </span>
+                            ) : null}
+                          </span>
+                        </>
+                      );
+                      return (
+                        <li key={c.id}>
+                          {c.url ? (
+                            <a href={c.url} target="_blank" rel="noreferrer" className="cert-card is-link">
+                              {body}
+                            </a>
+                          ) : (
+                            <div className="cert-card">{body}</div>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : null}
@@ -283,6 +286,14 @@ export default async function Home() {
                   </span>
                 </a>
               ) : null}
+              {/* HP: form ada di bawah daftar profil; pintasan supaya tidak perlu menggulir satu layar penuh */}
+              <a
+                href="#form-kontak"
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-muted/80 px-5 text-sm font-semibold transition-colors hover:border-ink lg:hidden"
+              >
+                {tr.contact.toForm}
+                <span aria-hidden className="text-accent">↓</span>
+              </a>
               <p className="eyebrow mt-12 mb-3">{tr.contact.elsewhere}</p>
               <ul className="border-t border-line">
                 {socialLinks(p)
@@ -309,7 +320,7 @@ export default async function Home() {
                   ))}
               </ul>
             </div>
-            <div>
+            <div id="form-kontak" className="scroll-mt-24">
               <p className="eyebrow mb-5">{tr.contact.or}</p>
               <ContactForm lang={lang} tr={tr.contact} email={p.email} />
             </div>

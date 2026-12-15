@@ -7,6 +7,7 @@ import type { Dict } from "@/lib/i18n";
 import { useReducedSafe } from "./useReducedSafe";
 import { Calendar, CityWindow, CocoaMug, RoseVase, Smiley, Star } from "./DeskProps";
 import TypedLine from "./TypedLine";
+import StartScreen, { START_KEY, START_QUERY } from "./StartScreen";
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
 
@@ -64,7 +65,7 @@ function linkify(text: string, links: { title: string; slug: string }[]): ReactN
   return text.split(re).map((part, i) => {
     const hit = valid.find((l) => l.title === part);
     return hit ? (
-      <Link key={i} href={`/proyek/${hit.slug}`} className="link-draw font-semibold text-ink">
+      <Link key={i} href={`/proyek/${hit.slug}`} className="link-draw hit-inline font-semibold text-ink">
         {part}
       </Link>
     ) : (
@@ -90,10 +91,70 @@ export default function Hero({
   // Layar monitor "booting" dulu (bar memuat terisi), baru isi portofolio muncul
   const [ready, setReady] = useState(false);
   const [clock, setClock] = useState("");
+  // Pembuka sekali per sesi (null = belum diputuskan, saat render server):
+  // - HP: layar rose penuh (splash) yang menyusut masuk ke monitor
+  // - Web: meja tampil biasa, monitor menunggu tombol Mulai (waiting) sebelum memuat isi
+  const [splash, setSplash] = useState<boolean | null>(null);
+  const [waiting, setWaiting] = useState<boolean | null>(null);
+  const screen = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem(START_KEY);
+    } catch {}
+    // Tautan langsung ke bagian tertentu (mis. /#kontak) tidak ditahan pembuka
+    const fresh = !seen && !window.location.hash;
+    const phone = window.matchMedia(START_QUERY).matches;
+    setSplash(fresh && phone);
+    setWaiting(fresh && !phone);
+  }, []);
+  const begin = () => {
+    try {
+      sessionStorage.setItem(START_KEY, "1");
+    } catch {}
+    setWaiting(false);
+  };
+  // Web: Enter / spasi atau mulai menggulir juga menyalakan monitor, supaya isi tidak tertahan
+  useEffect(() => {
+    if (!waiting) return;
+    const start = () => {
+      try {
+        sessionStorage.setItem(START_KEY, "1");
+      } catch {}
+      setWaiting(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      // Enter di tombol, tautan, atau kolom isian tetap menjalankan fungsinya sendiri
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, button, a")) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        start();
+      }
+    };
+    // Browser bisa mengembalikan posisi scroll lama saat dimuat ulang; mulai dari atas supaya monitor terlihat,
+    // dan hanya gulir dari pengunjung sendiri (roda / geser layar) yang ikut memulai, bukan pemulihan otomatis itu
+    window.scrollTo(0, 0);
+    const onWheel = (e: WheelEvent) => e.deltaY > 20 && start();
+    let y0 = 0;
+    const onTouchStart = (e: TouchEvent) => (y0 = e.touches[0]?.clientY ?? 0);
+    const onTouchMove = (e: TouchEvent) => y0 - (e.touches[0]?.clientY ?? y0) > 40 && start();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [waiting]);
+  // Tanpa pembuka (atau setelah Mulai di web), monitor booting sendiri; di HP isi muncul saat layar rose masuk ke monitor
+  useEffect(() => {
+    if (splash !== false || waiting !== false) return;
     const id = setTimeout(() => setReady(true), reduce ? 0 : 1700);
     return () => clearTimeout(id);
-  }, [reduce]);
+  }, [splash, waiting, reduce]);
   useEffect(() => {
     const tick = () => setClock(new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
     tick();
@@ -114,6 +175,20 @@ export default function Hero({
 
   return (
     <section ref={ref} id="top" className="relative h-[200svh]">
+      {splash !== false ? (
+        <StartScreen
+          title={tr.desk.title}
+          name={p.name}
+          badges={firstName.toUpperCase()}
+          loading={tr.desk.loading}
+          start={tr.desk.start}
+          hint={tr.desk.hint}
+          reduce={reduce}
+          target={screen}
+          onReveal={() => setReady(true)}
+          onGone={() => setSplash(false)}
+        />
+      ) : null}
       <div className="dk-room sticky top-0 flex h-[100svh] flex-col overflow-hidden">
         <div aria-hidden className="h-16 shrink-0" />
 
@@ -133,8 +208,9 @@ export default function Hero({
             <motion.div
               className="dk-pos dk-pos-monitor"
               initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease }}
+              // Di belakang layar mulai, monitor langsung diam di posisinya agar layar itu menyusut tepat ke sini
+              animate={splash === null ? undefined : { opacity: 1, y: 0 }}
+              transition={splash ? { duration: 0 } : { duration: 0.8, ease }}
             >
               <div className="dk-monitor">
                 <div className="dk-crt">
@@ -146,7 +222,7 @@ export default function Hero({
                     ))}
                   </div>
                   <div className="dk-bezel">
-                    <div className="dk-screen">
+                    <div ref={screen} className="dk-screen">
                       <div className="dk-screen-body">
                         <p aria-hidden className="dk-title">
                           {tr.desk.title}
@@ -154,14 +230,27 @@ export default function Hero({
                         <h1 className="dk-name">{p.name}</h1>
 
                         <div className="dk-swap">
-                          <div aria-hidden className={`dk-loader ${ready ? "is-done" : ""}`}>
-                            <div className="dk-bar">
-                              {Array.from({ length: 12 }, (_, i) => (
-                                <span key={i} style={{ animationDelay: reduce ? "0s" : `${0.15 + i * 0.11}s` }} />
-                              ))}
+                          {waiting ? (
+                            /* Web: monitor menunggu; bar memuat baru berjalan setelah Mulai ditekan */
+                            <div className="dk-wait">
+                              <button type="button" onClick={begin} className="dk-btn dk-btn-main dk-start">
+                                <span aria-hidden className="dk-tri" />
+                                {tr.desk.start}
+                              </button>
+                              <p aria-hidden className="dk-wait-hint">
+                                {tr.desk.hintDesk}
+                              </p>
                             </div>
-                            <p className="dk-loading">{tr.desk.loading}</p>
-                          </div>
+                          ) : (
+                            <div aria-hidden className={`dk-loader ${ready ? "is-done" : ""}`}>
+                              <div className="dk-bar">
+                                {Array.from({ length: 12 }, (_, i) => (
+                                  <span key={i} style={{ animationDelay: reduce ? "0s" : `${0.15 + i * 0.11}s` }} />
+                                ))}
+                              </div>
+                              <p className="dk-loading">{tr.desk.loading}</p>
+                            </div>
+                          )}
 
                           <div className={`dk-content ${ready ? "is-ready" : ""}`}>
                             <p className="dk-headline">

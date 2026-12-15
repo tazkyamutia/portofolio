@@ -5,10 +5,11 @@ import type { Project } from "@prisma/client";
 import type { Dict } from "@/lib/i18n";
 import Cover from "./Cover";
 
-// Lebar kartu bergantian supaya ritmenya seperti susunan foto di meja, bukan grid kaku
-const widths = ["w-[15rem] md:w-[18rem]", "w-[12rem] md:w-[14rem]", "w-[13.5rem] md:w-[16rem]"];
+// Lebar kartu bergantian supaya ritmenya seperti susunan foto di meja, bukan grid kaku.
+// Kartu dibuat lebar: sekitar tiga kartu per layar, jadi tiap proyek tampil sekali per baris, tidak berulang-ulang.
+const widths = ["w-[22rem] lg:w-[26rem]", "w-[19rem] lg:w-[22rem]", "w-[20.5rem] lg:w-[24rem]"];
 
-function Card({ p, i, tr, hidden }: { p: Project; i: number; tr: Dict["work"]; hidden?: boolean }) {
+function Card({ p, i, total, tr, hidden }: { p: Project; i: number; total: number; tr: Dict["work"]; hidden?: boolean }) {
   return (
     <Link
       href={`/proyek/${p.slug}`}
@@ -16,7 +17,7 @@ function Card({ p, i, tr, hidden }: { p: Project; i: number; tr: Dict["work"]; h
       aria-hidden={hidden || undefined}
       className={`group mr-4 block shrink-0 md:mr-5 ${widths[i % widths.length]}`}
     >
-      <div className="relative h-36 overflow-hidden rounded-xl border border-line bg-surface md:h-44">
+      <div className="relative h-44 overflow-hidden rounded-xl border border-line bg-surface lg:h-52">
         <div className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.05]">
           <Cover src={p.coverUrl} shot={p.demoUrl ? p.slug : undefined} title={p.title} className="object-left-top" />
         </div>
@@ -30,10 +31,10 @@ function Card({ p, i, tr, hidden }: { p: Project; i: number; tr: Dict["work"]; h
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <span className="font-serif text-base leading-tight font-semibold md:text-lg">{p.title}</span>
         <span className="font-mono text-[11px] tracking-[0.14em] whitespace-nowrap text-muted uppercase">
-          {String(i + 1).padStart(2, "0")}
+          {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
       </div>
-      <p className="mt-1 line-clamp-1 text-sm text-muted">{p.subtitle}</p>
+      <p className="mt-1 line-clamp-2 text-sm text-muted">{p.subtitle}</p>
     </Link>
   );
 }
@@ -43,15 +44,16 @@ function Card({ p, i, tr, hidden }: { p: Project; i: number; tr: Dict["work"]; h
   Berhenti saat disorot atau difokus keyboard. Baris kedua hanya dekoratif
   (disembunyikan dari pembaca layar), semua proyek sudah ada di baris pertama.
 */
-function Row({ projects, tr, reverse, dur, decorative }: { projects: Project[]; tr: Dict["work"]; reverse?: boolean; dur: number; decorative?: boolean }) {
+function Row({ projects, all, tr, reverse, dur, decorative }: { projects: Project[]; all: Project[]; tr: Dict["work"]; reverse?: boolean; dur: number; decorative?: boolean }) {
+  // Isi minimal 6 kartu lebar per separuh track: cukup menutup layar lebar tanpa celah, kecepatan tetap sama
   let filled = projects;
-  while (filled.length && filled.length < 8) filled = [...filled, ...projects];
+  while (filled.length && filled.length < 6) filled = [...filled, ...projects];
   const loop = [...filled, ...filled];
   return (
     <div className="reel-row overflow-hidden" aria-hidden={decorative || undefined}>
       <div className={`marquee-track ${reverse ? "reverse" : ""}`} style={{ ["--dur" as string]: `${dur}s` }}>
         {loop.map((p, i) => (
-          <Card key={i} p={p} i={i % projects.length} tr={tr} hidden={decorative || i >= projects.length} />
+          <Card key={i} p={p} i={all.indexOf(p)} total={all.length} tr={tr} hidden={decorative || i >= projects.length} />
         ))}
       </div>
     </div>
@@ -151,7 +153,7 @@ function MobileReel({ projects, tr }: { projects: Project[]; tr: Dict["work"] })
               <div className="mt-3 flex items-end justify-between gap-4">
                 <div className="min-w-0">
                   <span className="reel-m-title font-serif text-xl leading-tight font-semibold">{p.title}</span>
-                  <p className="mt-1 line-clamp-1 text-sm text-muted">{p.subtitle}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-muted">{p.subtitle}</p>
                 </div>
                 <span className="inline-flex min-h-10 shrink-0 items-center text-sm font-semibold text-accent">
                   <span className="sr-only">{tr.open}</span>
@@ -217,8 +219,8 @@ export default function WorksReel({ projects, tr }: { projects: Project[]; tr: D
           </button>
         </div>
         <div className="grid gap-10">
-          <Row projects={projects} tr={tr} dur={100} />
-          <Row projects={second} tr={tr} dur={120} reverse decorative />
+          <Row projects={projects} all={projects} tr={tr} dur={100} />
+          <Row projects={second} all={projects} tr={tr} dur={120} reverse decorative />
         </div>
       </div>
     </>

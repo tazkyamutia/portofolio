@@ -66,7 +66,9 @@ export default function Nav({
       (entries) => entries.forEach((e) => e.isIntersecting && !locked.current && setActive(e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    ids.forEach((id) => {
+    // Hero dan Fokus tidak punya tautan menu: dipantau juga supaya sorotan padam di sana,
+    // bukan tertinggal di bagian sebelumnya
+    [...ids, "top", "fokus"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });

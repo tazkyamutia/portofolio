@@ -397,7 +397,7 @@ function Reason({ e, i, tr, me }: { e: Experience; i: number; tr: TeamLabels; me
   );
 }
 
-type FolderLabels = TeamLabels & { label: string; folderOpen: string; folderClose: string; folderHint: string; files: string };
+type FolderLabels = TeamLabels & { label: string; folderOpen: string; folderClose: string; folderHint: string; files: string; paperOpen: string };
 
 /*
   Pembuka section: map kaca bertuliskan "Pengalaman ↗". Lembar-lembar kertas di dalamnya
@@ -461,7 +461,8 @@ export default function ExperienceReasons({ items, tr, me = "" }: { items: Exper
                     <span className="folder-paper-no">{String(i + 1).padStart(2, "0")}</span>
                   </span>
                   <span className="folder-paper-org">{e.org}</span>
-                  <span className="folder-paper-meta">{e.period}</span>
+                  {/* Periode sudah ada di kartu di bawah; kertas cukup jadi pintasan ke kartunya */}
+                  <span className="folder-paper-meta">{tr.paperOpen}</span>
                 </span>
               </span>
             ))}

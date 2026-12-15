@@ -5,7 +5,8 @@ import type { Dict, Lang } from "@/lib/i18n";
 
 const input =
   "mt-2 w-full rounded-xl border bg-surface px-4 py-3 text-[15px] outline-none transition-colors placeholder:text-muted/70";
-const ok = "border-line focus:border-ink";
+// Garis memakai --muted (bukan --line) supaya batas kotak terlihat jelas, kontras ≥ 3:1 di kedua mode
+const ok = "border-muted/80 hover:border-muted focus:border-ink";
 // Warna error dari token --danger: terbaca (kontras > 4.5:1) di mode terang maupun gelap
 const bad = "border-danger focus:border-danger";
 const errText = "mt-1.5 flex items-center gap-1.5 text-sm text-danger";

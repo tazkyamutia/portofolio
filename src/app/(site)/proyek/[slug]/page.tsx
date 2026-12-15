@@ -59,15 +59,20 @@ export default async function ProjectPage({ params }: Props) {
           </div>
 
           <dl className="mt-12 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
-            <div>
-              <dt className="eyebrow">{tr.project.year}</dt>
-              <dd className="mt-1.5">{project.year || "—"}</dd>
-            </div>
-            <div>
-              <dt className="eyebrow">{tr.project.tech}</dt>
-              <dd className="mt-1.5">{project.tech || "—"}</dd>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+            {/* Kolom yang belum diisi di admin tidak ditampilkan (daripada tanda "—") */}
+            {project.year ? (
+              <div>
+                <dt className="eyebrow">{tr.project.year}</dt>
+                <dd className="mt-1.5">{project.year}</dd>
+              </div>
+            ) : null}
+            {project.tech ? (
+              <div>
+                <dt className="eyebrow">{tr.project.tech}</dt>
+                <dd className="mt-1.5">{project.tech}</dd>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-3 sm:col-start-3 sm:justify-end">
               {project.demoUrl ? (
                 <a href={project.demoUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
                   {tr.project.demo} <span className="arrow" aria-hidden>↗</span>

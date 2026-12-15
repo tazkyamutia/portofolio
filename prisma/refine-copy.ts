@@ -48,6 +48,7 @@ async function main() {
   await db.project.deleteMany({ where: { slug: "micro-cms" } });
   await db.project.updateMany({ where: { slug: "micro-e-commerce" }, data: { slug: "lapakq", title: "LapakQ" } });
   // Proyek yang situsnya belum bisa diakses disembunyikan dulu (bisa ditampilkan lagi lewat CMS)
+  // Catatan: LapakQ sekarang proyek tugas akhir dan ditampilkan; lihat prisma/set-ta-lapakq.ts (jalankan setelah skrip ini)
   await db.project.updateMany({ where: { slug: { in: ["lapakq", "hallo-warga", "undangan-digital"] } }, data: { published: false } });
 
   const projects: Record<string, Record<string, string>> = {

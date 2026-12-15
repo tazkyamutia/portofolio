@@ -74,7 +74,7 @@ export default function RoleList({ roles, labels }: { roles: Role[]; labels: Cer
                       href={r.cert}
                       target="_blank"
                       rel="noreferrer"
-                      className="link-draw mt-3 mb-1 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"
+                      className="link-draw hit mt-3 mb-1 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"
                     >
                       {labels.certPdf}
                       <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
