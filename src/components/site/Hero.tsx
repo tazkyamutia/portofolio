@@ -97,6 +97,34 @@ export default function Hero({
   const [splash, setSplash] = useState<boolean | null>(null);
   const [waiting, setWaiting] = useState<boolean | null>(null);
   const screen = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  // Isi monitor harus muat di layar mana pun (HP pendek, teks diperbesar di pengaturan HP).
+  // Kalau tidak muat: dirapatkan dulu (is-tight), masih tidak muat: paragraf intro disembunyikan (is-tighter).
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    const fits = () => {
+      const kids = [...el.children] as HTMLElement[];
+      if (!kids.length) return true;
+      const cs = getComputedStyle(el);
+      const avail = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const top = Math.min(...kids.map((k) => k.getBoundingClientRect().top));
+      const bottom = Math.max(...kids.map((k) => k.getBoundingClientRect().bottom));
+      return bottom - top <= avail + 1;
+    };
+    const fit = () => {
+      el.classList.remove("is-tight", "is-tighter");
+      if (fits()) return;
+      el.classList.add("is-tight");
+      if (fits()) return;
+      el.classList.add("is-tighter");
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [ready, waiting, p.intro]);
   useEffect(() => {
     let seen = false;
     try {
@@ -223,7 +251,7 @@ export default function Hero({
                   </div>
                   <div className="dk-bezel">
                     <div ref={screen} className="dk-screen">
-                      <div className="dk-screen-body">
+                      <div ref={body} className="dk-screen-body">
                         <p aria-hidden className="dk-title">
                           {tr.desk.title}
                         </p>

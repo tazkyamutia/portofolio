@@ -3849,3 +3849,28 @@ div.pola-stack {
     transform: none;
   }
 }
+
+/* Isi monitor tidak muat (HP pendek atau teks diperbesar): dirapatkan, lalu intro disembunyikan */
+.dk-screen-body.is-tight {
+  padding-block: calc(var(--u) * 0.6);
+}
+.dk-screen-body.is-tight .dk-name {
+  margin-top: calc(var(--u) * 0.5);
+}
+.dk-screen-body.is-tight .dk-swap {
+  margin-top: calc(var(--u) * 0.8);
+}
+.dk-screen-body.is-tight .dk-intro {
+  margin-top: calc(var(--u) * 0.4);
+  line-height: 1.35;
+}
+.dk-screen-body.is-tight .dk-cta {
+  margin-top: calc(var(--u) * 0.9);
+  gap: calc(var(--u) * 0.6);
+}
+.dk-screen-body.is-tight .dk-btn {
+  min-height: 36px;
+}
+.dk-screen-body.is-tighter .dk-intro {
+  display: none;
+}
