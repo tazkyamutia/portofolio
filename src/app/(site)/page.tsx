@@ -201,7 +201,7 @@ export default async function Home() {
                                 n += 1;
                                 return (
                                   <li key={name} className="tools-tile tool-tile" style={{ ["--k" as string]: n }}>
-                                    <SkillLogo name={name} className="tools-icon" />
+                                    <SkillLogo name={name} brand className="tools-icon" />
                                     <span className="tools-tip">{name}</span>
                                   </li>
                                 );

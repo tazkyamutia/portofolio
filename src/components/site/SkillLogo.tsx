@@ -66,8 +66,77 @@ const ALIAS: Record<string, string> = {
   "docker": "docker",
 };
 
-export default function SkillLogo({ name, className = "" }: { name: string; className?: string }) {
-  const d = PATHS[ALIAS[name.trim().toLowerCase()] ?? ""];
+// Warna resmi tiap merek (dipakai bila brand = true)
+const BRAND: Record<string, string> = {
+  laravel: "#FF2D20",
+  php: "#777BB4",
+  mysql: "#4479A1",
+  python: "#3776AB",
+  react: "#61DAFB",
+  nodedotjs: "#5FA04E",
+  javascript: "#F7DF1E",
+  typescript: "#3178C6",
+  tailwindcss: "#06B6D4",
+  nextdotjs: "#000000",
+  git: "#F05032",
+  github: "#181717",
+  html5: "#E34F26",
+  css: "#663399",
+  postgresql: "#4169E1",
+  flutter: "#02569B",
+  dart: "#0175C2",
+  kotlin: "#7F52FF",
+  vuedotjs: "#4FC08D",
+  bootstrap: "#7952B3",
+  prisma: "#2D3748",
+  sqlite: "#003B57",
+  mongodb: "#47A248",
+  firebase: "#DD2C00",
+  docker: "#2496ED",
+};
+
+export default function SkillLogo({ name, className = "", brand = false }: { name: string; className?: string; brand?: boolean }) {
+  const key = name.trim().toLowerCase();
+  const id = ALIAS[key] ?? "";
+  const d = PATHS[id];
+  if (brand && id === "figma") {
+    // Logo Figma asli lima warna
+    return (
+      <svg aria-hidden viewBox="0 0 38 57" className={className}>
+        <path fill="#F24E1E" d="M19 0H9.5a9.5 9.5 0 0 0 0 19H19V0z" />
+        <path fill="#FF7262" d="M19 0h9.5a9.5 9.5 0 0 1 0 19H19V0z" />
+        <path fill="#A259FF" d="M19 19H9.5a9.5 9.5 0 0 0 0 19H19V19z" />
+        <path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+        <path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+      </svg>
+    );
+  }
+  if (brand && id === "python" && d) {
+    // Ular biru di kiri atas, ular kuning di kanan bawah (dipisah diagonal seperti logo aslinya)
+    return (
+      <svg aria-hidden viewBox="0 0 24 24" className={className}>
+        <defs>
+          <linearGradient id="skill-python" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0.5" stopColor="#3776AB" />
+            <stop offset="0.5" stopColor="#FFD43B" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#skill-python)" d={d} />
+      </svg>
+    );
+  }
+  if (brand && key === "canva") {
+    // Canva: lingkaran gradasi toska-ungu dengan huruf C
+    return (
+      <span
+        aria-hidden
+        className={`grid place-items-center rounded-full font-serif text-[0.8em] leading-none font-bold italic text-white ${className}`}
+        style={{ background: "linear-gradient(135deg, #00C4CC, #7D2AE8)" }}
+      >
+        C
+      </span>
+    );
+  }
   if (!d) {
     return (
       <span aria-hidden className={`grid place-items-center rounded-full border border-current font-serif text-[0.7em] leading-none font-semibold italic ${className}`}>
@@ -76,7 +145,7 @@ export default function SkillLogo({ name, className = "" }: { name: string; clas
     );
   }
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <svg aria-hidden viewBox="0 0 24 24" fill={brand ? (BRAND[id] ?? "currentColor") : "currentColor"} className={className}>
       <path d={d} />
     </svg>
   );

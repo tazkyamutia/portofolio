@@ -7,6 +7,7 @@ import type { Dict } from "@/lib/i18n";
 import { useReducedSafe } from "./useReducedSafe";
 import { Calendar, CityWindow, CocoaMug, RoseVase, Smiley, Star } from "./DeskProps";
 import TypedLine from "./TypedLine";
+import SkillLogo from "./SkillLogo";
 import StartScreen, { START_KEY, START_QUERY } from "./StartScreen";
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
@@ -23,6 +24,7 @@ function Row({
   charPx,
   className,
   dot,
+  logo,
 }: {
   items: string[];
   reverse?: boolean;
@@ -30,8 +32,10 @@ function Row({
   charPx: number; // perkiraan lebar satu karakter
   className: string;
   dot: string;
+  logo?: boolean; // tampilkan logo asli skill di depan namanya
 }) {
-  const len = (list: string[]) => list.reduce((n, t) => n + t.length + 4, 0);
+  // Logo kira-kira selebar tiga huruf; ikut dihitung supaya kecepatan geser tetap sama
+  const len = (list: string[]) => list.reduce((n, t) => n + t.length + 4 + (logo ? 3 : 0), 0);
   let filled = items;
   while (items.length && len(filled) * charPx < 2600) filled = [...filled, ...items];
   const loop = [...filled, ...filled];
@@ -41,6 +45,7 @@ function Row({
       <div className={`marquee-track ${reverse ? "reverse" : ""}`} style={{ ["--dur" as string]: `${dur}s` }}>
         {loop.map((t, i) => (
           <span key={i} className={className}>
+            {logo ? <SkillLogo name={t} className="marquee-logo" /> : null}
             {t}
             <span aria-hidden className={`mx-3.5 inline-block shrink-0 rounded-full bg-accent md:mx-5 ${dot}`} />
           </span>
@@ -385,7 +390,8 @@ export default function Hero({
                 speed={34}
                 charPx={10}
                 dot="size-1 opacity-60"
-                className="font-serif font-semibold text-[16px] leading-6 italic text-ink md:text-[17px]"
+                logo
+                className="inline-flex items-center font-serif font-semibold text-[16px] leading-6 italic text-ink md:text-[17px]"
               />
             </div>
             <button
