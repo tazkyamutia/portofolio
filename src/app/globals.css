@@ -3891,3 +3891,13 @@ div.pola-stack {
   color: var(--accent);
   font-style: normal;
 }
+
+/* Kartu Fokus: cokelat pekat di atas latar mauve supaya tidak menyatu dengan latarnya */
+.focus-band .focus-card {
+  background: linear-gradient(165deg, #462f33, #3b2629 70%);
+  border-color: rgba(228, 179, 182, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 233, 226, 0.08),
+    0 -18px 40px -24px rgba(0, 0, 0, 0.7),
+    0 18px 40px -28px rgba(0, 0, 0, 0.6);
+}

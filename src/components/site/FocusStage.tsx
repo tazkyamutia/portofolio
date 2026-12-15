@@ -100,7 +100,7 @@ function Card({
     <motion.article
       ref={self}
       style={{ scale, opacity, filter: blur, top: `calc(var(--stick) + ${i * 18}px)` }}
-      className="sticky origin-top-left rounded-2xl border border-bg/10 bg-ink p-6 shadow-[0_-18px_40px_-24px_rgba(0,0,0,0.6)] [--stick:6rem] md:p-8 md:[--stick:7rem]"
+      className="focus-card sticky origin-top-left rounded-2xl border border-bg/10 bg-ink p-6 shadow-[0_-18px_40px_-24px_rgba(0,0,0,0.6)] [--stick:6rem] md:p-8 md:[--stick:7rem]"
     >
       <div className="flex items-baseline justify-between gap-4 border-b border-bg/15 pb-4">
         <h3 className="h-card">{it.title}</h3>
@@ -198,7 +198,7 @@ function MobileDeck({ items, tr }: { items: FocusArea[]; tr: Dict["focus"] }) {
             <article
               key={it.id}
               aria-label={`${i + 1} / ${n}: ${it.title}`}
-              className={`fdeck-card flex w-[84%] shrink-0 snap-start flex-col rounded-2xl border border-bg/10 bg-ink p-5 ${on ? "is-on" : ""}`}
+              className={`fdeck-card focus-card flex w-[84%] shrink-0 snap-start flex-col rounded-2xl border border-bg/10 bg-ink p-5 ${on ? "is-on" : ""}`}
               style={{ ["--i" as string]: i }}
             >
               <div className="flex items-baseline justify-between gap-3 border-b border-bg/15 pb-3">
