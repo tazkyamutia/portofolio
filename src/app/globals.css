@@ -3874,3 +3874,10 @@ div.pola-stack {
 .dk-screen-body.is-tighter .dk-intro {
   display: none;
 }
+
+/* Di HP monitor cukup judul, nama, kalimat ketik, dan tombol; paragraf intro hanya di layar lebar */
+@media (max-width: 767px) {
+  .dk-intro {
+    display: none;
+  }
+}
