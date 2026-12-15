@@ -354,10 +354,10 @@ function Reason({ e, i, tr, me }: { e: Experience; i: number; tr: TeamLabels; me
     >
       {/* Berkas cahaya yang menelusuri tepi kartu */}
       <span aria-hidden className="exp-trace pointer-events-none absolute -inset-px rounded-2xl" />
-      <div className="exp-tile relative grid min-h-32 place-items-center overflow-hidden rounded-t-2xl bg-accent-soft sm:min-h-40 sm:rounded-l-2xl sm:rounded-tr-none md:min-h-48" aria-hidden>
+      <div className="exp-tile relative grid min-h-44 place-items-center overflow-hidden rounded-t-2xl bg-accent-soft sm:min-h-40 sm:rounded-l-2xl sm:rounded-tr-none md:min-h-48" aria-hidden>
         {e.logoUrl ? (
           // Logo di atas kartu gading supaya warna aslinya tetap terbaca di latar gelap
-          <span className="exp-logo relative flex aspect-square w-20 items-center justify-center overflow-hidden rounded-2xl bg-[#fbf3ee] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] sm:w-[62%] sm:max-w-36 sm:p-[12%]">
+          <span className="exp-logo relative flex aspect-square w-32 items-center justify-center overflow-hidden rounded-2xl bg-[#fbf3ee] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] sm:w-[62%] sm:max-w-36 sm:p-[12%]">
             <img src={e.logoUrl} alt="" className="h-full w-full object-contain" />
             <span className="exp-sheen pointer-events-none absolute inset-0" />
           </span>
